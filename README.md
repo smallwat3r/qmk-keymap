@@ -19,7 +19,9 @@ make copy-boards # Copy board files to qmk_firmware
 make clean       # Clean build artifacts
 ```
 
-Compiled UF2 files are placed in the `uf2/` directory.
+Compiled UF2 files are placed in the `uf2/` directory, which is not tracked.
+CI builds both keyboards on every push to `main`, weekly and on demand,
+the UF2 files are in the `firmware` artefact of each run in the Actions tab.
 
 ## Smallcat keymap
 

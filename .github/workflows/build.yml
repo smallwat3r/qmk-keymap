@@ -1,0 +1,62 @@
+name: Build firmware
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [README.md, LICENSE]
+  pull_request:
+    paths-ignore: [README.md, LICENSE]
+  # Weekly, to catch upstream QMK changes that break the build between pushes.
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build smallcat/26 and smallcat/uni
+    runs-on: ubuntu-latest
+    container: ghcr.io/qmk/qmk_cli:latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout userspace
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: userspace
+          persist-credentials: false
+
+      - name: Checkout QMK firmware
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: qmk/qmk_firmware
+          ref: master
+          path: qmk_firmware
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install QMK CLI dependencies
+        run: pip install -r qmk_firmware/requirements.txt
+
+      # External userspaces only hold keymaps, the keyboard definitions have to
+      # live in qmk_firmware (what `make copy-boards` does locally).
+      - name: Add keyboard definitions
+        run: cp -r userspace/keyboards/smallcat qmk_firmware/keyboards/
+
+      - name: Build
+        run: |
+          qmk config user.qmk_home="$GITHUB_WORKSPACE/qmk_firmware"
+          make -C userspace all
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmware
+          path: userspace/uf2/*.uf2
+          if-no-files-found: error

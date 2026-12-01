@@ -13,10 +13,12 @@ all: 26 uni
 
 26:
 	$(QMK_COMPILE) -kb smallcat/26 -km $(KEYMAP)
+	@mkdir -p $(UF2_DIR)
 	@mv $(QMK_USERSPACE)/smallcat_26_$(KEYMAP).uf2 $(UF2_DIR)/
 
 uni:
 	$(QMK_COMPILE) -kb smallcat/uni -km $(KEYMAP)
+	@mkdir -p $(UF2_DIR)
 	@mv $(QMK_USERSPACE)/smallcat_uni_$(KEYMAP).uf2 $(UF2_DIR)/
 
 flash-26:
