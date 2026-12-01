@@ -50,6 +50,13 @@ enum custom_keycodes {
     // tap-hold
     MK_RTS, // tap: OSM Shift, hold: Shift+Ctrl+Gui
     MK_RS,  // tap: "sh", hold: Ctrl+Gui
+    // text, follows Caps Word and Sentence Case (see send_text)
+    MK_TH,  // types "th"
+    MK_WH,  // types "wh"
+    MK_BR,  // types "br"
+    MK_YOU, // types "you"
+    MK_ION, // types "ion"
+    MK_ING, // types "ing"
 #ifdef SENTENCE_CASE_ENABLE
     // toggles
     MK_SC_TOGG, // toggle sentence case
@@ -441,6 +448,65 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
     return true;
 }
 
+static char to_upper(char c) {
+    return (c >= 'a' && c <= 'z') ? (char)(c - 'a' + 'A') : c;
+}
+
+// Types text with the casing a typed word would get: all uppercase while Caps
+// Word is on, first letter capitalised at the start of a sentence. Text sent
+// from a macro bypasses both features, so they are applied here.
+static void send_text(const char *text) {
+    bool upper_all   = false;
+    bool upper_first = false;
+#ifdef CAPS_WORD_ENABLE
+    upper_all = is_caps_word_on();
+#endif
+#ifdef SENTENCE_CASE_ENABLE
+    if (is_sentence_case_primed()) {
+        upper_first = true;
+        // The text opens the sentence, so the next letter typed must not be
+        // capitalised as well.
+        sentence_case_clear();
+    }
+#endif
+    for (const char *c = text; *c != '\0'; ++c) {
+        const bool upper = upper_all || (upper_first && c == text);
+        send_char(upper ? to_upper(*c) : *c);
+    }
+}
+
+// Text typed by combos. These are custom keycodes rather than gboards SUBS,
+// which sends its string straight to the host, so that they reach
+// process_record_user and go through send_text.
+static const char *text_macro(uint16_t keycode) {
+    switch (keycode) {
+        case MK_TH:
+            return "th";
+        case MK_WH:
+            return "wh";
+        case MK_BR:
+            return "br";
+        case MK_YOU:
+            return "you";
+        case MK_ION:
+            return "ion";
+        case MK_ING:
+            return "ing";
+    }
+    return NULL;
+}
+
+static bool process_text_macro(uint16_t keycode, keyrecord_t *record) {
+    const char *text = text_macro(keycode);
+    if (text == NULL) {
+        return true;
+    }
+    if (record->event.pressed) {
+        send_text(text);
+    }
+    return false;
+}
+
 // Tracks state for custom tap-hold keys. On press, store the keycode and
 // time. On release, check if keycode matches and if elapsed time is within
 // TAPPING_TERM to distinguish tap from hold.
@@ -473,6 +539,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 #endif
+    // Before Sentence Case, which resets itself on keycodes it does not know.
+    // These apply its casing themselves through send_text.
+    if (!process_text_macro(keycode, record)) {
+        return false;
+    }
 #ifdef SENTENCE_CASE_ENABLE
     if (!process_sentence_case(keycode, record)) {
         return false;

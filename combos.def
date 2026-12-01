@@ -2,7 +2,7 @@
 COMB(C_BL_Z,            KC_Z,         K_LT1, K_LT2, K_LT3)
 COMB(C_BL_Q,            KC_Q,         K_LT2, K_LT3)
 COMB(C_BL_B,            KC_B,         K_LH2, K_LH3)
-SUBS(C_BL_BR,           "br",         K_LH2, K_LB3)
+COMB(C_BL_BR,           MK_BR,        K_LH2, K_LB3)
 COMB(C_BL_X,            KC_X,         K_LB1, K_LB2)
 COMB(C_BL_V,            KC_V,         K_LH3, K_LB3)
 COMB(C_BL_J,            KC_J,         K_LB2, K_LB3)
@@ -16,8 +16,8 @@ COMB(C_BL_RTS,          MK_RTS,       K_LH2, K_LH3, K_LH4)  // tap: OSM Sft, hol
 COMB(C_BL_RS,           MK_RS,        K_LH2, K_LH4)         // tap: "sh", hold: Ctl+Gui
 
 // BASE layer - left hand (text)
-SUBS(C_BL_TH,           "th",         K_LH3, K_LH4)
-SUBS(C_BL_WH,           "wh",         K_LH1, K_LH4)
+COMB(C_BL_TH,           MK_TH,        K_LH3, K_LH4)
+COMB(C_BL_WH,           MK_WH,        K_LH1, K_LH4)
 SUBS(C_BL_WC,           ".com",       K_LH1, K_LB3)
 SUBS(C_BL_WP,           "@gmail.com", K_LH1, K_LT3)
 SUBS(C_BL_WG,           "smallwat3r", K_LH1, K_LH5)
@@ -34,9 +34,9 @@ COMB(C_BR_RBRC,         KC_RBRC,      K_RT1, K_RT3)
 COMB(C_BR_RPRN,         KC_RPRN,      K_RB1, K_RB3)
 
 // BASE layer - right hand (text)
-SUBS(C_BR_YOU,          "you",        K_RT3, K_RH2)
-SUBS(C_BR_ION,          "ion",        K_RB1, K_RH4)
-SUBS(C_BR_ING,          "ing",        K_RH2, K_RH5)
+COMB(C_BR_YOU,          MK_YOU,       K_RT3, K_RH2)
+COMB(C_BR_ION,          MK_ION,       K_RB1, K_RH4)
+COMB(C_BR_ING,          MK_ING,       K_RH2, K_RH5)
 
 // BASE layer - both hands
 COMB(C_BB_CAPS,         CW_TOGG,      K_LH4, K_RH2)
