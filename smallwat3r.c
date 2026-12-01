@@ -507,15 +507,69 @@ static bool process_text_macro(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
-// Tracks state for custom tap-hold keys. On press, store the keycode and
-// time. On release, check if keycode matches and if elapsed time is within
-// TAPPING_TERM to distinguish tap from hold.
+// Combo tap-hold keys. Their mods are held from the press so that hotkeys work
+// straight away. The release decides: a tap if it comes within TAPPING_TERM
+// and no other key was pressed meanwhile, a hold otherwise.
 typedef struct {
     uint16_t keycode;
     uint16_t time;
+    bool     interrupted;
 } tap_hold_state_t;
 
 static tap_hold_state_t tap_hold_state = {0};
+
+static uint8_t tap_hold_mods(uint16_t keycode) {
+    switch (keycode) {
+        case MK_RTS:
+            return MOD_BIT(KC_LSFT) | MOD_BIT(KC_LCTL) | MOD_BIT(KC_LGUI);
+        case MK_RS:
+            return MOD_BIT(KC_LCTL) | MOD_BIT(KC_LGUI);
+    }
+    return 0;
+}
+
+static void tap_hold_tap(uint16_t keycode) {
+    switch (keycode) {
+        case MK_RTS:
+            set_oneshot_mods(MOD_BIT(KC_LSFT));
+            break;
+        case MK_RS:
+            send_text("sh");
+            break;
+    }
+}
+
+// Any other key pressed while a tap-hold is down means it is being used as a
+// modifier, so its release must not tap.
+static void tap_hold_track_interrupt(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed && tap_hold_state.keycode != KC_NO && keycode != tap_hold_state.keycode) {
+        tap_hold_state.interrupted = true;
+    }
+}
+
+static bool process_tap_hold(uint16_t keycode, keyrecord_t *record) {
+    const uint8_t mods = tap_hold_mods(keycode);
+    if (mods == 0) {
+        return true;
+    }
+
+    if (record->event.pressed) {
+        tap_hold_state.keycode     = keycode;
+        tap_hold_state.time        = record->event.time;
+        tap_hold_state.interrupted = false;
+        register_mods(mods);
+        return false;
+    }
+
+    unregister_mods(mods);
+    const bool is_tap = tap_hold_state.keycode == keycode && !tap_hold_state.interrupted && TIMER_DIFF_16(record->event.time, tap_hold_state.time) < TAPPING_TERM;
+
+    tap_hold_state.keycode = KC_NO;
+    if (is_tap) {
+        tap_hold_tap(keycode);
+    }
+    return false;
+}
 
 #if defined(LED_INDICATOR_ENABLE) || defined(RGB_INDICATOR_ENABLE)
 static void flash_indicator(uint8_t count) {
@@ -529,6 +583,9 @@ static void flash_indicator(uint8_t count) {
 #endif
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    // First, so that every key press interrupts a held combo tap-hold,
+    // including the ones consumed by the handlers below.
+    tap_hold_track_interrupt(keycode, record);
 #ifdef OS_KEYS_ENABLE
     if (!process_os_keys(keycode, record)) {
         return false;
@@ -541,6 +598,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #endif
     // Before Sentence Case, which resets itself on keycodes it does not know.
     // These apply its casing themselves through send_text.
+    if (!process_tap_hold(keycode, record)) {
+        return false;
+    }
     if (!process_text_macro(keycode, record)) {
         return false;
     }
@@ -560,21 +620,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 return false;
         }
 #endif
-        if (tap_hold_state.keycode && tap_hold_state.keycode == keycode) {
-            bool is_tap = TIMER_DIFF_16(record->event.time, tap_hold_state.time) < TAPPING_TERM;
-            switch (keycode) {
-                case MK_RTS:
-                    unregister_mods(MOD_BIT(KC_LSFT) | MOD_BIT(KC_LCTL) | MOD_BIT(KC_LGUI));
-                    if (is_tap) set_oneshot_mods(MOD_BIT(KC_LSFT));
-                    break;
-                case MK_RS:
-                    unregister_mods(MOD_BIT(KC_LCTL) | MOD_BIT(KC_LGUI));
-                    if (is_tap) SEND_STRING("sh");
-                    break;
-            }
-            tap_hold_state.keycode = 0;
-            return false;
-        }
         return true;
     }
 
@@ -606,16 +651,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         case MK_HASH:
             register_unicodemap(UN_HASH);
-            return false;
-        case MK_RTS:
-            tap_hold_state.keycode = keycode;
-            tap_hold_state.time    = record->event.time;
-            register_mods(MOD_BIT(KC_LSFT) | MOD_BIT(KC_LCTL) | MOD_BIT(KC_LGUI));
-            return false;
-        case MK_RS:
-            tap_hold_state.keycode = keycode;
-            tap_hold_state.time    = record->event.time;
-            register_mods(MOD_BIT(KC_LCTL) | MOD_BIT(KC_LGUI));
             return false;
 #if defined(AUTOCORRECT_ENABLE) && (defined(LED_INDICATOR_ENABLE) || defined(RGB_INDICATOR_ENABLE))
         case AC_TOGG:
