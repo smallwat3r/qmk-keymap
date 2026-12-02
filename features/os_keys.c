@@ -5,69 +5,62 @@
 #include "os_keys.h"
 #include "os_detection.h"
 
-// Cache the detected OS to avoid repeated detection calls on every keypress.
-// OS detection only runs once on first use, then returns the cached result.
-static os_variant_t cached_os = OS_UNSURE;
-
-static inline os_variant_t get_os(void) {
-    if (cached_os == OS_UNSURE) {
-        os_variant_t os = detected_host_os();
-        if (os != OS_UNSURE) {
-            cached_os = os;
-        }
-        return os;
-    }
-    return cached_os;
-}
-
-#define OS_KEY(mac_key, other_key) (get_os() == OS_MACOS ? (mac_key) : (other_key))
+// Not cached: detected_host_os() only returns QMK's stored result, and QMK
+// detects the OS again when USB reconnects, for example after a KVM switch.
+#define OS_KEY(mac_key, other_key) (detected_host_os() == OS_MACOS ? (mac_key) : (other_key))
 #define OS_TAP(mac_key, other_key) tap_code16(OS_KEY(mac_key, other_key))
 
-// Helper for keys that should repeat when held
-#define OS_REPEAT(mac_key, other_key)              \
-    do {                                           \
-        uint16_t key = OS_KEY(mac_key, other_key); \
-        if (record->event.pressed) {               \
-            register_code16(key);                  \
-        } else {                                   \
-            unregister_code16(key);                \
-        }                                          \
-    } while (0)
+// Keycode registered by each held repeatable key. The release unregisters it
+// as is, since OS detection can finish between press and release, and looking
+// the key up again would release a different one and leave this one stuck.
+static uint16_t held_keys[OS_KEYS_SAFE_RANGE - OS_COPY];
+
+// For keys that should repeat when held
+static void os_repeat(uint16_t keycode, keyrecord_t *record, uint16_t mac_key, uint16_t other_key) {
+    uint16_t *held = &held_keys[keycode - OS_COPY];
+    if (record->event.pressed) {
+        *held = OS_KEY(mac_key, other_key);
+        register_code16(*held);
+    } else if (*held != KC_NO) {
+        unregister_code16(*held);
+        *held = KC_NO;
+    }
+}
 
 bool process_os_keys(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         // cursor navigation (repeatable)
         case OS_L_W:
-            OS_REPEAT(A(KC_LEFT), C(KC_LEFT));
+            os_repeat(keycode, record, A(KC_LEFT), C(KC_LEFT));
             return false;
         case OS_R_W:
-            OS_REPEAT(A(KC_RIGHT), C(KC_RIGHT));
+            os_repeat(keycode, record, A(KC_RIGHT), C(KC_RIGHT));
             return false;
         case OS_HOME:
-            OS_REPEAT(G(KC_LEFT), KC_HOME);
+            os_repeat(keycode, record, G(KC_LEFT), KC_HOME);
             return false;
         case OS_END:
-            OS_REPEAT(G(KC_RIGHT), KC_END);
+            os_repeat(keycode, record, G(KC_RIGHT), KC_END);
             return false;
         case OS_TOP:
-            OS_REPEAT(G(KC_UP), C(KC_HOME));
+            os_repeat(keycode, record, G(KC_UP), C(KC_HOME));
             return false;
         case OS_BOTTOM:
-            OS_REPEAT(G(KC_DOWN), C(KC_END));
+            os_repeat(keycode, record, G(KC_DOWN), C(KC_END));
             return false;
         // word delete (repeatable)
         case OS_BSPC_W:
-            OS_REPEAT(A(KC_BSPC), C(KC_BSPC));
+            os_repeat(keycode, record, A(KC_BSPC), C(KC_BSPC));
             return false;
         case OS_DEL_W:
-            OS_REPEAT(A(KC_DEL), C(KC_DEL));
+            os_repeat(keycode, record, A(KC_DEL), C(KC_DEL));
             return false;
         // zoom (repeatable)
         case OS_ZOOM_IN:
-            OS_REPEAT(G(KC_EQUAL), C(KC_EQUAL));
+            os_repeat(keycode, record, G(KC_EQUAL), C(KC_EQUAL));
             return false;
         case OS_ZOOM_OUT:
-            OS_REPEAT(G(KC_MINUS), C(KC_MINUS));
+            os_repeat(keycode, record, G(KC_MINUS), C(KC_MINUS));
             return false;
     }
 
