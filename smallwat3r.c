@@ -387,6 +387,22 @@ const uint32_t PROGMEM unicode_map[] = {
     layer##_L_BOT,   layer##_R_BOT, \
     layer##_L_THUMB, layer##_R_THUMB \
 )
+
+// Shared by both keyboards, whose keymap.c only includes this file.
+const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+    [BASE] = LAYER_DEF(BASE),
+    [NUM]  = LAYER_DEF(NUM),
+    [SYM]  = LAYER_DEF(SYM),
+    [SYM2] = LAYER_DEF(SYM2),
+    [NAV]  = LAYER_DEF(NAV),
+    [NAV2] = LAYER_DEF(NAV2),
+    [EDIT] = LAYER_DEF(EDIT),
+    [FUN]  = LAYER_DEF(FUN),
+    [SYS]  = LAYER_DEF(SYS),
+    [ROS]  = LAYER_DEF(ROS),
+    [UNI]  = LAYER_DEF(UNI),
+    [GAM]  = LAYER_DEF(GAM),
+};
 // clang-format on
 
 // clang-format off

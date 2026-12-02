@@ -1,19 +1,3 @@
-#include QMK_KEYBOARD_H
-
+// Both Smallcat versions share one keymap, defined with the layers, combos
+// and behaviour in smallwat3r.c at the root of the userspace.
 #include "smallwat3r.c"
-
-// clang-format off
-const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    [BASE] = LAYER_DEF(BASE),
-    [NUM]  = LAYER_DEF(NUM),
-    [SYM]  = LAYER_DEF(SYM),
-    [SYM2] = LAYER_DEF(SYM2),
-    [NAV]  = LAYER_DEF(NAV),
-    [NAV2] = LAYER_DEF(NAV2),
-    [EDIT] = LAYER_DEF(EDIT),
-    [FUN]  = LAYER_DEF(FUN),
-    [SYS]  = LAYER_DEF(SYS),
-    [ROS]  = LAYER_DEF(ROS),
-    [UNI]  = LAYER_DEF(UNI),
-    [GAM]  = LAYER_DEF(GAM),
-};
