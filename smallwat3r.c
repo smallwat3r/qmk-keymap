@@ -1,11 +1,9 @@
 // smallwat3r's QMK keymap
 
 #include QMK_KEYBOARD_H
-#ifdef SELECT_WORD_ENABLE
-#    include "features/external/select_word.h"
-#endif
-#ifdef SENTENCE_CASE_ENABLE
-#    include "features/external/sentence_case.h"
+#ifdef COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
+#    include "sentence_case.h"
+#    include "features/external/sentence_case_default.h"
 #endif
 #include "features/indicator.h"
 #ifdef OS_KEYS_ENABLE
@@ -34,10 +32,6 @@ enum custom_keycodes {
     // macros
     MK_ARROW = USER_SAFE_RANGE, // types "->"
     MK_000,                     // types "000"
-    // selection
-    MK_SEL_BACK, // select word backward
-    MK_SEL_FWD,  // select word forward
-    MK_SEL_LINE, // select entire line
     // unicode
     MK_EURO,  // types € (unicode)
     MK_POUND, // types £ (unicode)
@@ -52,10 +46,6 @@ enum custom_keycodes {
     MK_YOU, // types "you"
     MK_ION, // types "ion"
     MK_ING, // types "ing"
-#ifdef SENTENCE_CASE_ENABLE
-    // toggles
-    MK_SC_TOGG, // toggle sentence case
-#endif
 };
 
 enum unicode_names {
@@ -250,8 +240,8 @@ const uint32_t PROGMEM unicode_map[] = {
 #define NAV2_L_BOT KC_TRNS, KC_TRNS, KC_TRNS
 #define NAV2_L_THUMB KC_TRNS, KC_TRNS
 #define NAV2_R_TOP KC_TRNS, KC_TRNS, KC_TRNS
-#define NAV2_R_HOME OS_L_W, MK_SEL_BACK, MK_SEL_FWD, OS_R_W, KC_TRNS
-#define NAV2_R_BOT MK_SEL_LINE, KC_TRNS, KC_TRNS
+#define NAV2_R_HOME OS_L_W, SELWBAK, SELWORD, OS_R_W, KC_TRNS
+#define NAV2_R_BOT SELLINE, KC_TRNS, KC_TRNS
 #define NAV2_R_THUMB OS_BSPC_W, OS_DEL_W
 
 // edit
@@ -472,7 +462,7 @@ static void send_text(const char *text) {
 #ifdef CAPS_WORD_ENABLE
     upper_all = is_caps_word_on();
 #endif
-#ifdef SENTENCE_CASE_ENABLE
+#ifdef COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
     if (is_sentence_case_primed()) {
         upper_first = true;
         // The text opens the sentence, so the next letter typed must not be
@@ -591,50 +581,19 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 #endif
-#ifdef SELECT_WORD_ENABLE
-    if (!process_select_word(keycode, record)) {
-        return false;
-    }
-#endif
-    // Before Sentence Case, which resets itself on keycodes it does not know.
-    // These apply its casing themselves through send_text.
+    // Their casing follows Caps Word and Sentence Case through send_text.
     if (!process_tap_hold(keycode, record)) {
         return false;
     }
     if (!process_text_macro(keycode, record)) {
         return false;
     }
-#ifdef SENTENCE_CASE_ENABLE
-    if (!process_sentence_case(keycode, record)) {
-        return false;
-    }
-#endif
 
     if (!record->event.pressed) {
-#ifdef SELECT_WORD_ENABLE
-        switch (keycode) {
-            case MK_SEL_BACK:
-            case MK_SEL_FWD:
-            case MK_SEL_LINE:
-                select_word_unregister();
-                return false;
-        }
-#endif
         return true;
     }
 
     switch (keycode) {
-#ifdef SELECT_WORD_ENABLE
-        case MK_SEL_BACK:
-            select_word_register('B');
-            return false;
-        case MK_SEL_FWD:
-            select_word_register('W');
-            return false;
-        case MK_SEL_LINE:
-            select_word_register('L');
-            return false;
-#endif
         case MK_ARROW:
             SEND_STRING("->");
             return false;
@@ -658,45 +617,55 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             indicator_flash(autocorrect_is_enabled() ? 2 : 1);
             return true;
 #endif
-#ifdef SENTENCE_CASE_ENABLE
-        case MK_SC_TOGG:
-            indicator_flash(is_sentence_case_on() ? 2 : 1);
-            sentence_case_toggle();
+#ifdef COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
+        case SENTENCE_CASE_TOGGLE:
+            // The module has toggled it already: flash 1 = now ON, 2 = OFF
+            indicator_flash(is_sentence_case_on() ? 1 : 2);
             return false;
 #endif
     }
     return true;
 }
 
-// Auto-suspend text features on the gaming layer. Remember the prior state so
-// toggling out of GAM restores whatever the user had enabled manually.
-layer_state_t layer_state_set_user(layer_state_t state) {
-    static bool gam_was_active = false;
+// Autocorrect and Sentence Case are paused on GAM by skipping them, not by
+// switching them off: their on/off state is left alone, so there is nothing
+// to restore afterwards, and autocorrect_enable/disable would write EEPROM on
+// every GAM toggle.
 #ifdef AUTOCORRECT_ENABLE
-    static bool ac_was_on = true;
-#endif
-#ifdef SENTENCE_CASE_ENABLE
-    static bool sc_was_on = false;
-#endif
-    bool gam_active = IS_LAYER_ON_STATE(state, GAM);
-    if (gam_active && !gam_was_active) {
-#ifdef AUTOCORRECT_ENABLE
-        ac_was_on = autocorrect_is_enabled();
-        if (ac_was_on) autocorrect_disable();
-#endif
-#ifdef SENTENCE_CASE_ENABLE
-        sc_was_on = is_sentence_case_on();
-        if (sc_was_on) sentence_case_off();
-#endif
-    } else if (!gam_active && gam_was_active) {
-#ifdef AUTOCORRECT_ENABLE
-        if (ac_was_on) autocorrect_enable();
-#endif
-#ifdef SENTENCE_CASE_ENABLE
-        if (sc_was_on) sentence_case_on();
-#endif
+bool process_autocorrect_user(uint16_t *keycode, keyrecord_t *record, uint8_t *typo_buffer_size, uint8_t *mods) {
+    if (IS_LAYER_ON(GAM)) {
+        *typo_buffer_size = 0; // nothing typed before GAM carries over
+        return false;
     }
-    gam_was_active = gam_active;
+    return process_autocorrect_default_handler(keycode, record, typo_buffer_size, mods);
+}
+#endif
+
+#ifdef COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
+// The Sentence Case module sees every key before process_record_user. Left to
+// its default it resets itself on keycodes it does not know, so these are
+// ignored instead:
+// - text combos and the R+S tap, cased by send_text, which needs the state
+//   from before the key
+// - R+T+S, a modifier
+// - everything on GAM, where Sentence Case is paused (see layer_state_set_user)
+char sentence_case_press_user(uint16_t keycode, keyrecord_t *record, uint8_t mods) {
+    if (IS_LAYER_ON(GAM) || tap_hold_mods(keycode) != 0 || text_macro(keycode) != NULL) {
+        return '\0';
+    }
+    return sentence_case_press_default(keycode, record, mods);
+}
+#endif
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+#ifdef COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
+    // Sentence Case ignores every key on GAM (see sentence_case_press_user),
+    // clearing it on the way in means it starts afresh when GAM is toggled
+    // off.
+    if (IS_LAYER_ON_STATE(state, GAM)) {
+        sentence_case_clear();
+    }
+#endif
     return state;
 }
 

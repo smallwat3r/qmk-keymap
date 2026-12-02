@@ -6,7 +6,6 @@ EXTRAKEY_ENABLE = yes
 COMBO_ENABLE = yes
 CAPS_WORD_ENABLE = yes
 OS_DETECTION_ENABLE = yes
-UNICODE_COMMON = yes
 UNICODEMAP_ENABLE = yes
 VPATH += keyboards/gboards/
 
@@ -16,17 +15,9 @@ CONSOLE_ENABLE = no
 GRAVE_ESC_ENABLE = no
 SPACE_CADET_ENABLE = no
 
-SELECT_WORD_ENABLE ?= yes
-ifeq ($(strip $(SELECT_WORD_ENABLE)), yes)
-	OPT_DEFS += -DSELECT_WORD_ENABLE
-	SRC += features/external/select_word.c
-endif
-
-SENTENCE_CASE_ENABLE ?= yes
-ifeq ($(strip $(SENTENCE_CASE_ENABLE)), yes)
-	OPT_DEFS += -DSENTENCE_CASE_ENABLE
-	SRC += features/external/sentence_case.c
-endif
+# Select Word and Sentence Case are community modules (modules/getreuer),
+# listed in each keymap's keymap.json. This file is empty without Sentence Case.
+SRC += features/external/sentence_case_default.c
 
 # Status indicator (features/indicator.h): led for one LED on a pin, rgb for
 # rgblight layers, or none
