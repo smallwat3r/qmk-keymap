@@ -3,9 +3,9 @@ name: Build firmware
 on:
   push:
     branches: [main]
-    paths-ignore: [README.md, LICENSE]
+    paths-ignore: [README.md, LICENSE, docs/**]
   pull_request:
-    paths-ignore: [README.md, LICENSE]
+    paths-ignore: [README.md, LICENSE, docs/**]
   # Weekly, to catch upstream QMK changes that break the build between pushes.
   schedule:
     - cron: "0 6 * * 1"
