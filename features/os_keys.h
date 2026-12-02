@@ -1,12 +1,13 @@
 #pragma once
 
-#include QMK_KEYBOARD_H
+#include "quantum.h"
 
 // OS-aware keycodes
 // These use the correct modifier for the detected OS (Cmd on macOS, Ctrl on Linux/Windows)
 enum os_keys_keycodes {
+    OS_KEYS_FIRST = QK_USER, // start after QMK's built-in keycodes
     // clipboard
-    OS_COPY = QK_USER, // start after QMK's built-in keycodes
+    OS_COPY = OS_KEYS_FIRST,
     OS_CUT,
     OS_PASTE,
     OS_UNDO,
