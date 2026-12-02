@@ -11,20 +11,22 @@ QMK_FLASH := QMK_USERSPACE=$(QMK_USERSPACE) qmk flash
 
 all: 26 uni
 
-26:
+# Every build and flash copies the keyboard definitions first, so an edited
+# keyboard.json is always the one built.
+26: copy-boards
 	$(QMK_COMPILE) -kb smallcat/26 -km $(KEYMAP)
 	@mkdir -p $(UF2_DIR)
 	@mv $(QMK_USERSPACE)/smallcat_26_$(KEYMAP).uf2 $(UF2_DIR)/
 
-uni:
+uni: copy-boards
 	$(QMK_COMPILE) -kb smallcat/uni -km $(KEYMAP)
 	@mkdir -p $(UF2_DIR)
 	@mv $(QMK_USERSPACE)/smallcat_uni_$(KEYMAP).uf2 $(UF2_DIR)/
 
-flash-26:
+flash-26: copy-boards
 	$(QMK_FLASH) -kb smallcat/26 -km $(KEYMAP)
 
-flash-uni:
+flash-uni: copy-boards
 	$(QMK_FLASH) -kb smallcat/uni -km $(KEYMAP)
 
 clean:
@@ -36,9 +38,20 @@ format:
 	clang-format -i keyboards/smallcat/*/keymaps/default/*.c
 	clang-format -i keyboards/smallcat/*/keymaps/default/*.h 2>/dev/null || true
 
+# Copies the keyboard definitions into the qmk_firmware that qmk compile uses,
+# as the QMK CLI resolves it (user.qmk_home, then $QMK_HOME, then
+# ~/qmk_firmware). The keymaps stay in this userspace: given a keymap folder in
+# qmk_firmware, qmk compile silently takes its rules.mk and config.h. cp -p
+# keeps the timestamps, so QMK only rebuilds when a definition changed.
 copy-boards:
-	rm -rf ~/qmk_firmware/keyboards/smallcat/
-	cp -r ./keyboards/smallcat ~/qmk_firmware/keyboards/smallcat
+	qmk_firmware="$$(qmk env | sed -n 's/^QMK_FIRMWARE="\(.*\)"$$/\1/p')"; \
+	if [ -z "$$qmk_firmware" ] || [ ! -d "$$qmk_firmware/keyboards" ]; then \
+		echo "error: no qmk_firmware checkout found, set one with qmk config user.qmk_home=<path>"; \
+		exit 1; \
+	fi; \
+	rm -rf "$$qmk_firmware/keyboards/smallcat"; \
+	cp -Rp keyboards/smallcat "$$qmk_firmware/keyboards/smallcat"; \
+	rm -rf "$$qmk_firmware"/keyboards/smallcat/*/keymaps
 
 autocorrect:
 	qmk generate-autocorrect-data $(QMK_USERSPACE)/autocorrection_dict.txt -o $(QMK_USERSPACE)/autocorrect_data.h
@@ -59,5 +72,5 @@ help:
 	@echo "  clean         Clean build artifacts"
 	@echo "  format        Format C code with clang-format"
 	@echo "  autocorrect   Generate autocorrect data from dictionary"
-	@echo "  copy-boards   Copy board files to qmk_firmware"
+	@echo "  copy-boards   Copy keyboard definitions to qmk_firmware (builds do it too)"
 	@echo "  help          Show this help message"
