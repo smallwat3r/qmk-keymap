@@ -8,6 +8,7 @@
 #define COMBO_TERM_PER_COMBO
 #define COMBO_TERM_RELAXED 50
 #define COMBO_TERM_TIGHT 20
+#define COMBO_SHOULD_TRIGGER // enables combo_should_trigger() in smallwat3r.c
 #define MK_COMBINED
 #define MOUSEKEY_DELAY 0
 #define MOUSEKEY_INTERVAL 16
