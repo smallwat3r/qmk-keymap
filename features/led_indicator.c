@@ -15,7 +15,7 @@ static bool           caps_word_active = false;
 static bool           blink_state      = false;
 static uint8_t        flash_count      = 0;
 static uint8_t        flash_target     = 0;
-static uint32_t       flash_interval   = LED_FLASH_INTERVAL_MS;
+static uint32_t       flash_interval   = LED_FLASH_INTERVAL_MS; // set by each start_flash()
 static deferred_token blink_token      = INVALID_DEFERRED_TOKEN;
 static deferred_token flash_token      = INVALID_DEFERRED_TOKEN;
 
@@ -73,18 +73,20 @@ static uint32_t flash_callback(uint32_t trigger_time, void *cb_arg) {
         indicator_set(flash_count % 2 == 1);
         return flash_interval;
     }
-    flash_count    = 0;
-    flash_target   = 0;
-    flash_interval = LED_FLASH_INTERVAL_MS;
-    flash_token    = INVALID_DEFERRED_TOKEN;
+    flash_count  = 0;
+    flash_target = 0;
+    flash_token  = INVALID_DEFERRED_TOKEN;
     restore_indicator_state();
     return 0;
 }
 
-static void start_flash(uint8_t count) {
+// The interval is passed on every call, so a flash that interrupts another one
+// does not inherit its speed.
+static void start_flash(uint8_t count, uint32_t interval) {
     if (count == 0 || count > 127) return; // guard against uint8_t overflow
     cancel_blink();
     cancel_flash();
+    flash_interval   = interval;
     flash_target     = count * 2; // each flash = on + off
     deferred_token t = defer_exec(1, flash_callback, NULL);
     if (t != INVALID_DEFERRED_TOKEN) {
@@ -93,17 +95,16 @@ static void start_flash(uint8_t count) {
 }
 
 void led_indicator_flash(uint8_t count) {
-    start_flash(count);
+    start_flash(count, LED_FLASH_INTERVAL_MS);
 }
 
 void led_indicator_startup_flash(uint8_t count) {
-    flash_interval = LED_BLINK_INTERVAL_MS;
-    start_flash(count);
+    start_flash(count, LED_BLINK_INTERVAL_MS);
 }
 
 #if defined(AUTOCORRECT_ENABLE) && !defined(RGBLIGHT_ENABLE)
 bool apply_autocorrect(uint8_t backspaces, const char *str, char *typo, char *correct) {
-    start_flash(2);
+    start_flash(2, LED_FLASH_INTERVAL_MS);
     return true;
 }
 #endif
@@ -126,17 +127,17 @@ void caps_word_set_user(bool active) {
 }
 #endif
 
+// Follows Shift alone: another one-shot mod left without Shift stops the blink.
 void led_indicator_oneshot_mods(uint8_t mods) {
-    if (mods & MOD_MASK_SHIFT) {
-        osm_active = true;
+    osm_active = (mods & MOD_MASK_SHIFT) != 0;
+    if (osm_active) {
         if (!caps_word_active && blink_token == INVALID_DEFERRED_TOKEN && flash_token == INVALID_DEFERRED_TOKEN) {
             deferred_token t = defer_exec(1, blink_callback, NULL);
             if (t != INVALID_DEFERRED_TOKEN) {
                 blink_token = t;
             }
         }
-    } else if (!mods) {
-        osm_active = false;
+    } else {
         cancel_blink();
         if (!caps_word_active && flash_token == INVALID_DEFERRED_TOKEN) {
             indicator_set(false);
