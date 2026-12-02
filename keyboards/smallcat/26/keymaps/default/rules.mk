@@ -1,6 +1,5 @@
-RGB_INDICATOR_ENABLE = yes
+INDICATOR = rgb
 
 include $(QMK_USERSPACE)/rules.mk
 
-RGBLIGHT_ENABLE = yes
 WS2812_DRIVER = vendor

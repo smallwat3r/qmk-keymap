@@ -7,12 +7,7 @@
 #ifdef SENTENCE_CASE_ENABLE
 #    include "features/external/sentence_case.h"
 #endif
-#ifdef LED_INDICATOR_ENABLE
-#    include "features/led_indicator.h"
-#endif
-#ifdef RGB_INDICATOR_ENABLE
-#    include "features/rgb_indicator.h"
-#endif
+#include "features/indicator.h"
 #ifdef OS_KEYS_ENABLE
 #    include "features/os_keys.h"
 #    define USER_SAFE_RANGE OS_KEYS_SAFE_RANGE
@@ -587,17 +582,6 @@ static bool process_tap_hold(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
-#if defined(LED_INDICATOR_ENABLE) || defined(RGB_INDICATOR_ENABLE)
-static void flash_indicator(uint8_t count) {
-#    ifdef LED_INDICATOR_ENABLE
-    led_indicator_flash(count);
-#    endif
-#    ifdef RGB_INDICATOR_ENABLE
-    rgb_indicator_flash(count);
-#    endif
-}
-#endif
-
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // First, so that every key press interrupts a held combo tap-hold,
     // including the ones consumed by the handlers below.
@@ -668,29 +652,20 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case MK_HASH:
             register_unicodemap(UN_HASH);
             return false;
-#if defined(AUTOCORRECT_ENABLE) && (defined(LED_INDICATOR_ENABLE) || defined(RGB_INDICATOR_ENABLE))
+#ifdef AUTOCORRECT_ENABLE
         case AC_TOGG:
-            // flash 1 = turning ON, flash 2 = turning OFF
-            flash_indicator(autocorrect_is_enabled() ? 2 : 1);
+            // Autocorrect toggles after this: flash 1 = turning ON, 2 = OFF
+            indicator_flash(autocorrect_is_enabled() ? 2 : 1);
             return true;
 #endif
 #ifdef SENTENCE_CASE_ENABLE
         case MK_SC_TOGG:
-#    if defined(LED_INDICATOR_ENABLE) || defined(RGB_INDICATOR_ENABLE)
-            flash_indicator(is_sentence_case_on() ? 2 : 1);
-#    endif
+            indicator_flash(is_sentence_case_on() ? 2 : 1);
             sentence_case_toggle();
             return false;
 #endif
     }
     return true;
-}
-
-layer_state_t default_layer_state_set_user(layer_state_t state) {
-#ifdef RGB_INDICATOR_ENABLE
-    rgb_indicator_set_base_layer(layer_state_cmp(state, BASE));
-#endif
-    return state;
 }
 
 // Auto-suspend text features on the gaming layer. Remember the prior state so
@@ -725,23 +700,32 @@ layer_state_t layer_state_set_user(layer_state_t state) {
     return state;
 }
 
+// Indicator hooks. The indicator modules only expose functions (see
+// features/indicator.h), every QMK hook lives here.
+bool led_update_user(led_t led_state) {
+    indicator_caps_lock(led_state.caps_lock);
+    return true;
+}
+
+#ifdef CAPS_WORD_ENABLE
+void caps_word_set_user(bool active) {
+    indicator_caps_word(active);
+}
+#endif
+
+#ifdef AUTOCORRECT_ENABLE
+bool apply_autocorrect(uint8_t backspaces, const char *str, char *typo, char *correct) {
+    indicator_autocorrected();
+    return true;
+}
+#endif
+
 void oneshot_mods_changed_user(uint8_t mods) {
-#ifdef RGB_INDICATOR_ENABLE
-    rgb_indicator_oneshot_mods(mods);
-#endif
-#ifdef LED_INDICATOR_ENABLE
-    led_indicator_oneshot_mods(mods);
-#endif
+    indicator_oneshot_mods(mods);
 }
 
 void keyboard_post_init_user(void) {
-#ifdef RGB_INDICATOR_ENABLE
-    rgb_indicator_init();
-#endif
-#ifdef LED_INDICATOR_ENABLE
-    led_indicator_init();
-    led_indicator_startup_flash(3); // blink 3 times to indicate connection
-#endif
+    indicator_init();
 #ifdef AUTOCORRECT_ENABLE
     if (!autocorrect_is_enabled()) autocorrect_enable();
 #endif

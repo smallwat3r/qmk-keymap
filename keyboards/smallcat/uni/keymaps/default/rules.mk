@@ -1,3 +1,3 @@
-LED_INDICATOR_ENABLE = yes
+INDICATOR = led
 
 include $(QMK_USERSPACE)/rules.mk

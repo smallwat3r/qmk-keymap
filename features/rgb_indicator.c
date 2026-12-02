@@ -1,10 +1,16 @@
-// RGB indicator
-// Base layer: white
+// RGB indicator, rgblight layers
+// Base: white
 // Caps Word/Caps Lock: red
 // OSM Shift: green
-// Toggle flash: blue
+// Toggle ON: single blue flash
+// Toggle OFF and autocorrect applied: double blue flash
 
 #include QMK_KEYBOARD_H
+#include "indicator.h"
+
+#if !defined(RGBLIGHT_LAYERS) || !defined(RGBLIGHT_LAYER_BLINK)
+#    error "rgb_indicator needs RGBLIGHT_LAYERS and RGBLIGHT_LAYER_BLINK in config.h"
+#endif
 
 // Index of each rgblight layer, rgb_layers lists them in this order.
 enum rgb_indicator_layer {
@@ -32,32 +38,31 @@ static void update_caps_layer(void) {
     rgblight_set_layer_state(RGB_LAYER_CAPS, caps_lock_active || caps_word_active);
 }
 
-void rgb_indicator_init(void) {
+// The keymap never changes its default layer, so the base colour is set once.
+void indicator_init(void) {
     rgblight_layers = rgb_layers;
+    rgblight_set_layer_state(RGB_LAYER_BASE, true);
 }
 
-void rgb_indicator_set_base_layer(bool is_base) {
-    rgblight_set_layer_state(RGB_LAYER_BASE, is_base);
+void indicator_caps_lock(bool active) {
+    caps_lock_active = active;
+    update_caps_layer();
 }
 
-void rgb_indicator_oneshot_mods(uint8_t mods) {
+void indicator_caps_word(bool active) {
+    caps_word_active = active;
+    update_caps_layer();
+}
+
+void indicator_oneshot_mods(uint8_t mods) {
     rgblight_set_layer_state(RGB_LAYER_OSM_SHIFT, (mods & MOD_MASK_SHIFT) != 0);
 }
 
-void rgb_indicator_flash(uint8_t count) {
+void indicator_flash(uint8_t count) {
     if (count == 0) return;
     rgblight_blink_layer_repeat(RGB_LAYER_FLASH, RGB_FLASH_INTERVAL_MS, count);
 }
 
-bool led_update_user(led_t led_state) {
-    caps_lock_active = led_state.caps_lock;
-    update_caps_layer();
-    return true;
+void indicator_autocorrected(void) {
+    indicator_flash(2);
 }
-
-#ifdef CAPS_WORD_ENABLE
-void caps_word_set_user(bool active) {
-    caps_word_active = active;
-    update_caps_layer();
-}
-#endif

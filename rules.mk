@@ -28,24 +28,19 @@ ifeq ($(strip $(SENTENCE_CASE_ENABLE)), yes)
 	SRC += features/external/sentence_case.c
 endif
 
-LED_INDICATOR_ENABLE ?= no
-ifeq ($(strip $(LED_INDICATOR_ENABLE)), yes)
+# Status indicator (features/indicator.h): led for one LED on a pin, rgb for
+# rgblight layers, or none
+INDICATOR ?= none
+ifeq ($(strip $(INDICATOR)), led)
 	DEFERRED_EXEC_ENABLE = yes
-	OPT_DEFS += -DLED_INDICATOR_ENABLE
+	OPT_DEFS += -DINDICATOR_ENABLE
 	SRC += features/led_indicator.c
-endif
-
-RGB_INDICATOR_ENABLE ?= no
-ifeq ($(strip $(RGB_INDICATOR_ENABLE)), yes)
-	OPT_DEFS += -DRGB_INDICATOR_ENABLE
+else ifeq ($(strip $(INDICATOR)), rgb)
+	RGBLIGHT_ENABLE = yes
+	OPT_DEFS += -DINDICATOR_ENABLE
 	SRC += features/rgb_indicator.c
-endif
-
-# Prevent enabling both LED and RGB indicators simultaneously
-ifeq ($(strip $(LED_INDICATOR_ENABLE)), yes)
-ifeq ($(strip $(RGB_INDICATOR_ENABLE)), yes)
-    $(error LED_INDICATOR_ENABLE and RGB_INDICATOR_ENABLE cannot both be enabled)
-endif
+else ifneq ($(strip $(INDICATOR)), none)
+    $(error INDICATOR must be led, rgb or none, not "$(INDICATOR)")
 endif
 
 OS_KEYS_ENABLE ?= yes

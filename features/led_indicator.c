@@ -1,11 +1,17 @@
-// LED indicator
-// Caps Word: solid on
+// LED indicator, a single LED on LED_INDICATOR_PIN
+// Power-up: 3 slow blinks
+// Caps Word: solid on (Caps Lock is not shown)
 // OSM Shift: slow blink
 // Autocorrect applied: double flash
 // Toggle ON: single flash
 // Toggle OFF: double flash
 
 #include QMK_KEYBOARD_H
+#include "indicator.h"
+
+#if !defined(LED_INDICATOR_PIN) || !defined(LED_INDICATOR_ON_STATE)
+#    error "led_indicator needs LED_INDICATOR_PIN and LED_INDICATOR_ON_STATE in config.h"
+#endif
 
 #define LED_BLINK_INTERVAL_MS 150
 #define LED_FLASH_INTERVAL_MS 60
@@ -37,13 +43,13 @@ static void cancel_flash(void) {
     }
 }
 
-static void indicator_set(bool on) {
+static void led_pin_set(bool on) {
     gpio_write_pin(LED_INDICATOR_PIN, on ? LED_INDICATOR_ON_STATE : !LED_INDICATOR_ON_STATE);
 }
 
 static void restore_indicator_state(void) {
     if (caps_word_active) {
-        indicator_set(true);
+        led_pin_set(true);
     } else if (osm_active) {
         blink_state = false;
         if (blink_token == INVALID_DEFERRED_TOKEN) {
@@ -53,14 +59,14 @@ static void restore_indicator_state(void) {
             }
         }
     } else {
-        indicator_set(false);
+        led_pin_set(false);
     }
 }
 
 static uint32_t blink_callback(uint32_t trigger_time, void *cb_arg) {
     if (osm_active && !caps_word_active && flash_token == INVALID_DEFERRED_TOKEN) {
         blink_state = !blink_state;
-        indicator_set(blink_state);
+        led_pin_set(blink_state);
         return LED_BLINK_INTERVAL_MS;
     }
     blink_token = INVALID_DEFERRED_TOKEN;
@@ -70,7 +76,7 @@ static uint32_t blink_callback(uint32_t trigger_time, void *cb_arg) {
 static uint32_t flash_callback(uint32_t trigger_time, void *cb_arg) {
     flash_count++;
     if (flash_count <= flash_target) {
-        indicator_set(flash_count % 2 == 1);
+        led_pin_set(flash_count % 2 == 1);
         return flash_interval;
     }
     flash_count  = 0;
@@ -94,41 +100,27 @@ static void start_flash(uint8_t count, uint32_t interval) {
     }
 }
 
-void led_indicator_flash(uint8_t count) {
-    start_flash(count, LED_FLASH_INTERVAL_MS);
-}
-
-void led_indicator_startup_flash(uint8_t count) {
-    start_flash(count, LED_BLINK_INTERVAL_MS);
-}
-
-#if defined(AUTOCORRECT_ENABLE) && !defined(RGBLIGHT_ENABLE)
-bool apply_autocorrect(uint8_t backspaces, const char *str, char *typo, char *correct) {
-    start_flash(2, LED_FLASH_INTERVAL_MS);
-    return true;
-}
-#endif
-
-void led_indicator_init(void) {
+void indicator_init(void) {
     gpio_set_pin_output(LED_INDICATOR_PIN);
-    indicator_set(false);
+    led_pin_set(false);
+    start_flash(3, LED_BLINK_INTERVAL_MS); // shows the keyboard is up
 }
 
-#if defined(CAPS_WORD_ENABLE) && !defined(RGBLIGHT_ENABLE)
-void caps_word_set_user(bool active) {
+void indicator_caps_lock(bool active) {}
+
+void indicator_caps_word(bool active) {
     caps_word_active = active;
     if (active) {
         cancel_blink();
         cancel_flash();
-        indicator_set(true);
+        led_pin_set(true);
     } else {
         restore_indicator_state();
     }
 }
-#endif
 
 // Follows Shift alone: another one-shot mod left without Shift stops the blink.
-void led_indicator_oneshot_mods(uint8_t mods) {
+void indicator_oneshot_mods(uint8_t mods) {
     osm_active = (mods & MOD_MASK_SHIFT) != 0;
     if (osm_active) {
         if (!caps_word_active && blink_token == INVALID_DEFERRED_TOKEN && flash_token == INVALID_DEFERRED_TOKEN) {
@@ -140,7 +132,15 @@ void led_indicator_oneshot_mods(uint8_t mods) {
     } else {
         cancel_blink();
         if (!caps_word_active && flash_token == INVALID_DEFERRED_TOKEN) {
-            indicator_set(false);
+            led_pin_set(false);
         }
     }
+}
+
+void indicator_flash(uint8_t count) {
+    start_flash(count, LED_FLASH_INTERVAL_MS);
+}
+
+void indicator_autocorrected(void) {
+    start_flash(2, LED_FLASH_INTERVAL_MS);
 }
