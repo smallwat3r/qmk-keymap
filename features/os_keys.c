@@ -3,11 +3,11 @@
 
 #include QMK_KEYBOARD_H
 #include "os_keys.h"
-#include "os_detection.h"
+#include "host_os.h"
 
 typedef struct {
-    uint16_t mac;    // sent on macOS
-    uint16_t other;  // sent on Linux and Windows
+    uint16_t mac;    // sent when host_os_is_mac()
+    uint16_t other;  // sent otherwise, on Linux and Windows
     bool     repeat; // held while the key is held, instead of tapped on press
 } os_key_t;
 
@@ -66,10 +66,8 @@ static const os_key_t os_keys[OS_KEYS_COUNT] = {
 // the key up again would release a different one and leave this one stuck.
 static uint16_t held_keys[OS_KEYS_COUNT];
 
-// Not cached: detected_host_os() only returns QMK's stored result, and QMK
-// detects the OS again when USB reconnects, for example after a KVM switch.
 static uint16_t for_host(const os_key_t *key) {
-    return detected_host_os() == OS_MACOS ? key->mac : key->other;
+    return host_os_is_mac() ? key->mac : key->other;
 }
 
 bool process_os_keys(uint16_t keycode, keyrecord_t *record) {

@@ -3,7 +3,8 @@
 #include "quantum.h"
 
 // OS-aware keycodes
-// These use the correct modifier for the detected OS (Cmd on macOS, Ctrl on Linux/Windows)
+// These use the correct modifier for the host (Cmd on macOS, Ctrl on Linux/Windows),
+// as host_os.h decides
 enum os_keys_keycodes {
     OS_KEYS_FIRST = QK_USER, // start after QMK's built-in keycodes
     // clipboard

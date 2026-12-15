@@ -6,6 +6,9 @@
 #    include "features/external/sentence_case_default.h"
 #endif
 #include "features/indicator.h"
+#ifdef OS_DETECTION_ENABLE
+#    include "features/host_os.h"
+#endif
 #ifdef OS_KEYS_ENABLE
 #    include "features/os_keys.h"
 #    define USER_SAFE_RANGE OS_KEYS_SAFE_RANGE
@@ -46,6 +49,8 @@ enum custom_keycodes {
     MK_YOU, // types "you"
     MK_ION, // types "ion"
     MK_ING, // types "ing"
+    // host
+    MK_MAC, // swaps macOS and Linux shortcuts for the detected OS (host_os.h)
 };
 
 enum unicode_names {
@@ -403,19 +408,22 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
 // clang-format on
 
 #ifdef OS_DETECTION_ENABLE
+// The OS keys, Select Word and the Unicode input all follow host_os.h, so a
+// swap with MK_MAC changes them together.
+static void set_host_unicode_mode(bool mac) {
+    set_unicode_input_mode(mac ? UNICODE_MODE_MACOS : UNICODE_MODE_LINUX);
+}
+
 bool process_detected_host_os_user(os_variant_t detected_os) {
-    switch (detected_os) {
-        case OS_MACOS:
-            set_unicode_input_mode(UNICODE_MODE_MACOS);
-            break;
-        case OS_LINUX:
-            set_unicode_input_mode(UNICODE_MODE_LINUX);
-            break;
-        default:
-            break;
-    }
+    set_host_unicode_mode(host_os_is_mac_for(detected_os));
     return true;
 }
+
+#    ifdef COMMUNITY_MODULE_SELECT_WORD_ENABLE
+bool select_word_host_is_mac(void) {
+    return host_os_is_mac();
+}
+#    endif
 #endif
 
 #ifdef COMBO_TERM_PER_COMBO
@@ -617,6 +625,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             indicator_flash(autocorrect_is_enabled() ? 2 : 1);
             return true;
 #endif
+#ifdef OS_DETECTION_ENABLE
+        case MK_MAC: {
+            // flash 1 = macOS shortcuts now, 2 = Linux ones
+            const bool mac = host_os_toggle_mac();
+            set_host_unicode_mode(mac);
+            indicator_flash(mac ? 1 : 2);
+            return false;
+        }
+#endif
 #ifdef COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
         case SENTENCE_CASE_TOGGLE:
             // The module has toggled it already: flash 1 = now ON, 2 = OFF
@@ -695,6 +712,9 @@ void oneshot_mods_changed_user(uint8_t mods) {
 
 void keyboard_post_init_user(void) {
     indicator_init();
+#ifdef OS_DETECTION_ENABLE
+    host_os_init();
+#endif
 #ifdef AUTOCORRECT_ENABLE
     if (!autocorrect_is_enabled()) autocorrect_enable();
 #endif

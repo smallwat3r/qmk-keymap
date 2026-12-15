@@ -58,8 +58,14 @@ What the picture does not show:
   switching them off.
 - Autocorrect fixes about 1,200 typos from `autocorrection_dict.txt`, run
   `make autocorrect` after editing it.
-- Clipboard, undo, find, word navigation, Home/End, zoom and screenshot send
-  the macOS shortcut on macOS and the Ctrl one elsewhere, using OS detection.
+- Clipboard, undo, find, word navigation and deletion, Home/End, zoom,
+  screenshot and Select Word send the macOS shortcut to a Mac and the Ctrl one
+  elsewhere, using OS detection, and the Unicode input follows. QMK's guess
+  can be wrong: it takes recent macOS for Windows until
+  [#26303](https://github.com/qmk/qmk_firmware/pull/26303) reaches master,
+  and a hub or KVM can hide the OS. `Mute+Vol-+Vol+` on SYS swaps the choice
+  for the OS detected and remembers it: pressed on a Mac taken for Windows, it
+  lasts across replugs and leaves Linux machines alone.
 - `£`, `€`, `#` and UNI are typed through the host's Unicode input, whatever
   its keyboard layout. macOS needs the Unicode Hex Input input source
   selected, Linux needs IBus (otherwise only GTK apps work), Windows is not
@@ -79,6 +85,7 @@ What the picture does not show:
 | One-shot Shift armed                 | slow blink        | green                   |
 | Autocorrect fixes a word             | double flash      | blue, 2 flashes         |
 | Autocorrect or Sentence Case toggled | 1 flash on, 2 off | blue, 1 flash on, 2 off |
+| macOS shortcuts swapped              | 1 flash on, 2 off | blue, 1 flash on, 2 off |
 | Power-up                             | 3 blinks          |                         |
 
 Each keyboard's `keymaps/default/rules.mk` picks one with `INDICATOR` (`led`,

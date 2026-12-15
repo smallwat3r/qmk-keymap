@@ -34,6 +34,12 @@ else ifneq ($(strip $(INDICATOR)), none)
     $(error INDICATOR must be led, rgb or none, not "$(INDICATOR)")
 endif
 
+# Host OS for the OS keys, Select Word and Unicode input, with per-OS swaps
+# kept in the user EEPROM config (features/host_os.h)
+ifeq ($(strip $(OS_DETECTION_ENABLE)), yes)
+	SRC += features/host_os.c
+endif
+
 OS_KEYS_ENABLE ?= yes
 ifeq ($(strip $(OS_KEYS_ENABLE)), yes)
 	OPT_DEFS += -DOS_KEYS_ENABLE
