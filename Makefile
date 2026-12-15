@@ -44,7 +44,11 @@ format:
 # qmk_firmware, qmk compile silently takes its rules.mk and config.h. cp -p
 # keeps the timestamps, so QMK only rebuilds when a definition changed.
 copy-boards:
-	qmk_firmware="$$(qmk env | sed -n 's/^QMK_FIRMWARE="\(.*\)"$$/\1/p')"; \
+	qmk_env="$$(qmk env)" || { \
+		echo "error: qmk env failed, the QMK CLI needs reinstalling if it cannot import qmk_cli"; \
+		exit 1; \
+	}; \
+	qmk_firmware="$$(printf '%s\n' "$$qmk_env" | sed -n 's/^QMK_FIRMWARE="\(.*\)"$$/\1/p')"; \
 	if [ -z "$$qmk_firmware" ] || [ ! -d "$$qmk_firmware/keyboards" ]; then \
 		echo "error: no qmk_firmware checkout found, set one with qmk config user.qmk_home=<path>"; \
 		exit 1; \
