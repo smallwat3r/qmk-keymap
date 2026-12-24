@@ -61,11 +61,9 @@ What the picture does not show:
 - Clipboard, undo, find, word navigation and deletion, Home/End, zoom,
   screenshot and Select Word send the macOS shortcut to a Mac and the Ctrl one
   elsewhere, using OS detection, and the Unicode input follows. QMK's guess
-  can be wrong: it takes recent macOS for Windows until
-  [#26303](https://github.com/qmk/qmk_firmware/pull/26303) reaches master,
-  and a hub or KVM can hide the OS. `Mute+Vol-+Vol+` on SYS swaps the choice
-  for the OS detected and remembers it: pressed on a Mac taken for Windows, it
-  lasts across replugs and leaves Linux machines alone.
+  can be wrong, a hub or KVM can hide the OS. `Mute+Vol-+Vol+` on SYS swaps the
+  choice for the OS detected and remembers it: pressed on a Mac taken for
+  Windows, it lasts across replugs and leaves Linux machines alone.
 - `£`, `€`, `#` and UNI are typed through the host's Unicode input, whatever
   its keyboard layout. macOS needs the Unicode Hex Input input source
   selected, Linux needs IBus (otherwise only GTK apps work), Windows is not
