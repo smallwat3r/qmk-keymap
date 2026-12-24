@@ -49,35 +49,29 @@ split `26` has a controller in each half, flash both.
 
 ## Behaviour
 
-What the picture does not show:
+### Typing
 
-- The text combos follow Caps Word, Sentence Case and Autocorrect.
-- The accented letters of UNI follow Shift, Caps Word and Sentence Case. Shift
-  goes first: for É, tap `R+T+S`, then hold P and press E.
-- `R+S` and `R+T+S` hold their modifiers straight away, and only count as a
-  tap when released within 220 ms with no other key pressed.
-- Sentence Case and Autocorrect are on at power-up. GAM pauses both without
-  switching them off.
-- Autocorrect fixes about 1,200 typos from `autocorrection_dict.txt`, run
+- Text combos and accents follow Caps Word and Sentence Case, like any letter.
+- For a capital accent, Shift goes first: for É, tap `R+T+S`, hold P, press E.
+- Autocorrect and Sentence Case are on at power-up, and paused on GAM.
+- Autocorrect fixes the typos listed in `autocorrection_dict.txt`. Run
   `make autocorrect` after editing it.
-- Clipboard, undo, find, word navigation and deletion, Home/End, zoom,
-  screenshot and Select Word send the macOS shortcut to a Mac and the Ctrl one
-  elsewhere, using OS detection, and the Unicode input follows. QMK's guess
-  can be wrong, a hub or KVM can hide the OS. `Mute+Vol-+Vol+` on SYS swaps the
-  choice for the OS detected and remembers it: pressed on a Mac taken for
-  Windows, it lasts across replugs and leaves Linux machines alone.
-- `£`, `€`, `#` and UNI are typed through the host's Unicode input, whatever
-  its keyboard layout. macOS needs the Unicode Hex Input input source
-  selected, Linux needs IBus (otherwise only GTK apps work), Windows is not
-  supported.
-- Tapping term is 220 ms, with Permissive Hold and Chordal Hold: a tap-hold
-  key pressed with another key on the same hand is a tap, thumb keys are
-  exempt. Combo term is 35 ms, 20 ms for brackets and 50 ms for a few harder
-  ones, see `smallwat3r_config.h` and `get_combo_term()`.
-- Flow Tap: within 120 ms of a letter, a tap-hold key types its own letter
-  straight away, so pause briefly before holding one. `W`, `I`, `R`, `E` and `P`
-  are left out, for Shift, symbols and accents, and so are Tab, Backspace and
-  Enter.
+
+### Tap or hold
+
+- A key counts as held after 220 ms, or sooner if a key of the other hand is
+  tapped meanwhile. Thumb keys work with either hand.
+- Right after typing a letter, pause briefly (120 ms) before holding a key. `W`,
+  `I`, `R`, `E`, `P`, Tab, Backspace and Enter do not need it.
+- The timings are in `smallwat3r_config.h`.
+
+### macOS and Linux
+
+- Shortcuts such as copy, undo and word navigation adapt to the OS detected.
+- If they are wrong, behind a hub or KVM for example, press `Mute+Vol-+Vol+` on
+  SYS to swap them. The keyboard remembers it for that OS.
+- `£`, `€`, `#` and UNI need the Unicode Hex Input source on macOS, and IBus on
+  Linux (GTK apps work without it). They do not work on Windows.
 
 ### Indicators
 
