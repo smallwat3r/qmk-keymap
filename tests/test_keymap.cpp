@@ -97,6 +97,16 @@ TEST_F(KeymapTest, AutocorrectLeavesValidWords) {
     }
 }
 
+// Else the letters left behind would join the next word, and could make a typo.
+TEST_F(KeymapTest, AutocorrectForgetsTheWordOnOsKeys) {
+    expect({
+        {"eveS(T(<bsp>))every ", "eve{Alt+BSPC}every "},
+        {"requ~<spc>(<bsp>)required ", "requ{Alt+BSPC}required "},
+        {"requS(T(y))required ", "requ{Alt+LEFT}required "},
+        {"requ<tab>(r)required ", "requ{Cmd+x}required "},
+    });
+}
+
 // Also fails when autocorrect_data.h is behind the dictionary.
 TEST_F(KeymapTest, AutocorrectFixesTheDictionary) {
     static const std::regex entry(R"(^:?([a-z']+):?\s+->\s+(.*\S)\s*$)");

@@ -115,6 +115,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     combo_tap_hold_track_interrupt(keycode, record);
 #ifdef OS_KEYS_ENABLE
     if (!process_os_keys(keycode, record)) {
+#    ifdef AUTOCORRECT_ENABLE
+        // Not a letter it knows, this makes it forget the word typed so far,
+        // which the key may have deleted or moved away from.
+        process_autocorrect(keycode, record);
+#    endif
         return false;
     }
 #endif
