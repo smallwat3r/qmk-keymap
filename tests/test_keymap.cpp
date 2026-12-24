@@ -136,7 +136,7 @@ TEST_P(AccentTest, FollowShiftCapsWordAndSentenceCase) {
     });
 }
 
-TEST_F(KeymapTest, HoldsInTheMiddleOfAWord) {
+TEST_F(KeymapTest, HoldsWhileTyping) {
     expect({
         {"cafP(e)", "café"},
         {"opP(e)ra", "opéra"}, // P tapped then held
@@ -146,6 +146,8 @@ TEST_F(KeymapTest, HoldsInTheMiddleOfAWord) {
         {"aE(t)", "a="},
         {"veE(t)", "ve="}, // E tapped then held
         {"orR(n)", "or:"}, // R tapped then held
+        {"toS(y)", "to{LEFT}"},
+        {"isS(y)", "is{LEFT}"}, // S tapped then held
         {"o<ent>(t)", "o="},
     });
 }
@@ -154,12 +156,12 @@ TEST_F(KeymapTest, FlowTap) {
     expect({
         {"oT(n)", "otn"},
         {"o~T(n)", "o4"},
-        {"oS(y)", "osy"},
-        {"o~S(y)", "o{LEFT}"},
+        {"oK(a)", "oka"},
+        {"o~K(a)", "o{Ctrl+a}"},
     });
 
     // Straight after a letter, the next one is typed before its key is released.
-    EXPECT_EQ(type_then_press("o", 's'), "os");
+    EXPECT_EQ(type_then_press("o", 't'), "ot");
     EXPECT_EQ(type_then_press("o", 'e'), "o");
 }
 
