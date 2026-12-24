@@ -24,6 +24,9 @@ SPACE_CADET_ENABLE = no
 # listed in each keymap's keymap.json. This file is empty without Sentence Case.
 SRC += features/external/sentence_case_default.c
 
+# Text combos, accented letters and combo tap-holds
+SRC += features/text.c features/combo_tap_hold.c
+
 # Status indicator (features/indicator.h): led for one LED on a pin, rgb for
 # rgblight layers, or none
 INDICATOR ?= none

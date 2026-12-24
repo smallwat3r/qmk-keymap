@@ -99,5 +99,5 @@ Each keyboard's `keymaps/default/rules.mk` picks one with `INDICATOR` (`led`,
 
 `docs/keymap.png` holds its Excalidraw scene: open it on
 [excalidraw.com](https://excalidraw.com), then export it again as a PNG with
-"Embed scene" ticked. Keep it in sync with the layers in `smallwat3r.c` and
-the combos in `combos.def`.
+"Embed scene" ticked. Keep it in sync with the layers in
+`smallwat3r_layers.h` and the combos in `combos.def`.
