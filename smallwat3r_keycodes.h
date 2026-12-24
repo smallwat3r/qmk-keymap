@@ -1,12 +1,7 @@
 #pragma once
 
 #include "quantum.h"
-#ifdef OS_KEYS_ENABLE
-#    include "features/os_keys.h"
-#    define USER_SAFE_RANGE OS_KEYS_SAFE_RANGE
-#else
-#    define USER_SAFE_RANGE SAFE_RANGE
-#endif
+#include "features/os_keys.h"
 
 // Layers and custom keycodes, shared by smallwat3r.c and the features.
 enum layers {
@@ -26,8 +21,8 @@ enum layers {
 
 enum custom_keycodes {
     // macros
-    MK_ARROW = USER_SAFE_RANGE, // types "->"
-    MK_000,                     // types "000"
+    MK_ARROW = OS_KEYS_SAFE_RANGE, // types "->"
+    MK_000,                        // types "000"
     // unicode
     MK_EURO,  // types € (unicode)
     MK_POUND, // types £ (unicode)

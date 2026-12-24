@@ -7,18 +7,13 @@
 #    include "features/external/sentence_case_default.h"
 #endif
 #include "features/combo_tap_hold.h"
+#include "features/host_os.h"
 #include "features/indicator.h"
 #include "features/text.h"
-#ifdef OS_DETECTION_ENABLE
-#    include "features/host_os.h"
-#endif
 #include "smallwat3r_keycodes.h"
 #include "smallwat3r_layers.h"
-#ifdef COMBO_ENABLE
-#    include "g/keymap_combo.h" // must follow the K_* keys used in combos.def
-#endif
+#include "g/keymap_combo.h" // must follow the K_* keys used in combos.def
 
-#ifdef OS_DETECTION_ENABLE
 // The OS keys, Select Word and the Unicode input all follow host_os.h, so a
 // swap with MK_MAC changes them together.
 static void set_host_unicode_mode(bool mac) {
@@ -30,12 +25,9 @@ bool process_detected_host_os_user(os_variant_t detected_os) {
     return true;
 }
 
-#    ifdef COMMUNITY_MODULE_SELECT_WORD_ENABLE
 bool select_word_host_is_mac(void) {
     return host_os_is_mac();
 }
-#    endif
-#endif
 
 #ifdef COMBO_TERM_PER_COMBO
 uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
@@ -113,16 +105,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // First, so that every key press interrupts a held combo tap-hold,
     // including the ones consumed by the handlers below.
     combo_tap_hold_track_interrupt(keycode, record);
-#ifdef OS_KEYS_ENABLE
     if (!process_os_keys(keycode, record)) {
-#    ifdef AUTOCORRECT_ENABLE
+#ifdef AUTOCORRECT_ENABLE
         // Not a letter it knows, this makes it forget the word typed so far,
         // which the key may have deleted or moved away from.
         process_autocorrect(keycode, record);
-#    endif
+#endif
         return false;
     }
-#endif
     // Their casing follows Caps Word and Sentence Case through send_text.
     if (!process_combo_tap_hold(keycode, record)) {
         return false;
@@ -162,7 +152,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             indicator_flash(autocorrect_is_enabled() ? 2 : 1);
             return true;
 #endif
-#ifdef OS_DETECTION_ENABLE
         case MK_MAC: {
             // flash 1 = macOS shortcuts now, 2 = Linux ones
             const bool mac = host_os_toggle_mac();
@@ -170,7 +159,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             indicator_flash(mac ? 1 : 2);
             return false;
         }
-#endif
 #ifdef COMMUNITY_MODULE_SENTENCE_CASE_ENABLE
         case SENTENCE_CASE_TOGGLE:
             // The module has toggled it already: flash 1 = now ON, 2 = OFF
@@ -268,9 +256,7 @@ void oneshot_mods_changed_user(uint8_t mods) {
 
 void keyboard_post_init_user(void) {
     indicator_init();
-#ifdef OS_DETECTION_ENABLE
     host_os_init();
-#endif
 #ifdef AUTOCORRECT_ENABLE
     if (!autocorrect_is_enabled()) autocorrect_enable();
 #endif

@@ -12,6 +12,6 @@ VPATH += $(QMK_USERSPACE)/modules/getreuer/sentence_case
 VPATH += $(QMK_USERSPACE)/modules/getreuer/select_word
 
 SRC += modules.c sentence_case.c select_word.c
-OPT_DEFS += -DCOMMUNITY_MODULE_SENTENCE_CASE_ENABLE -DCOMMUNITY_MODULE_SELECT_WORD_ENABLE
+OPT_DEFS += -DCOMMUNITY_MODULE_SENTENCE_CASE_ENABLE
 OPT_DEFS += -DQMK_KEYBOARD_H=\"test_keyboard.h\"
 OPT_DEFS += -DAUTOCORRECT_DICTIONARY=\"$(QMK_USERSPACE)/autocorrection_dict.txt\"

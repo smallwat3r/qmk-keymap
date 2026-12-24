@@ -44,12 +44,4 @@ endif
 
 # Host OS for the OS keys, Select Word and Unicode input, with per-OS swaps
 # kept in the user EEPROM config (features/host_os.h)
-ifeq ($(strip $(OS_DETECTION_ENABLE)), yes)
-	SRC += features/host_os.c
-endif
-
-OS_KEYS_ENABLE ?= yes
-ifeq ($(strip $(OS_KEYS_ENABLE)), yes)
-	OPT_DEFS += -DOS_KEYS_ENABLE
-	SRC += features/os_keys.c
-endif
+SRC += features/host_os.c features/os_keys.c
