@@ -7,6 +7,11 @@ COMBO_ENABLE = yes
 CAPS_WORD_ENABLE = yes
 OS_DETECTION_ENABLE = yes
 UNICODEMAP_ENABLE = yes
+
+# Sends a key press at once and filters the switch noise after it, where QMK's
+# default waits 5 ms first.
+DEBOUNCE_TYPE = asym_eager_defer_pk
+
 VPATH += keyboards/gboards/
 
 COMMAND_ENABLE = no
