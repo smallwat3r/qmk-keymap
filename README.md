@@ -7,6 +7,12 @@ combos for missing keys.
 
 ![Smallcat keymap, every layer with its combos](docs/keymap.png)
 
+The base layer is my own letter layout. I started on
+[Colemak-DH](https://colemakmods.github.io/mod-dh/), moved to
+[Canary](https://github.com/Apsu/Canary), then to
+[Graphite](https://github.com/rdavison/graphite-layout), and after some tweaking
+and experimenting built a custom one inspired by all three.
+
 The same keymap builds for both RP2040 versions of the Smallcat:
 
 | Keyboard       | Build    | Indicator |
