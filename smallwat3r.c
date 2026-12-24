@@ -265,7 +265,7 @@ const uint32_t PROGMEM unicode_map[] = {
 // ┌────┼────┼────┼────┼────┐          ┌────┼────┼────┼────┼────┐
 // │    │    │░░░░│░░S░│    │          │ ←W │SelB│SelF│ →W │    │
 // └────┼────┼────┼────┼────┘          └────┼────┼────┼────┼────┘
-//      │    │    │    │                    │Sel │    │    │
+//      │    │    │    │                    │Sel │PgDn│PgUp│
 //      └────┴────┴────┘                    └────┴────┴────┘
 //                ┌────┬────┐    ┌────┬────┐
 //                │    │    │    │BsW │DeW │
@@ -276,7 +276,7 @@ const uint32_t PROGMEM unicode_map[] = {
 #define NAV2_L_THUMB KC_TRNS, KC_TRNS
 #define NAV2_R_TOP KC_TRNS, KC_TRNS, KC_TRNS
 #define NAV2_R_HOME OS_L_W, SELWBAK, SELWORD, OS_R_W, KC_TRNS
-#define NAV2_R_BOT SELLINE, KC_TRNS, KC_TRNS
+#define NAV2_R_BOT SELLINE, KC_PGDN, KC_PGUP
 #define NAV2_R_THUMB OS_BSPC_W, OS_DEL_W
 
 // edit

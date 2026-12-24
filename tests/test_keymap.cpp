@@ -182,6 +182,13 @@ TEST_F(KeymapTest, FlowTap) {
     EXPECT_EQ(type_then_press("o", 'e'), "o");
 }
 
+TEST_F(KeymapTest, PagesOnNav2) {
+    expect({
+        {"S(T(,))", "{PGDN}"},
+        {"S(T(.))", "{PGUP}"},
+    });
+}
+
 TEST_F(KeymapTest, EscapeComboOfGamStaysOffNum) {
     expect({
         {"T([nae])", "456"},
