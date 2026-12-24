@@ -72,6 +72,21 @@ enum unicode_names {
     UN_EURO,         // €
     UN_POUND,        // £
     UN_HASH,         // #
+
+    // capitals, paired with their lowercase letter by ACCENT()
+    UN_A_GRAVE_CAP,      // À
+    UN_A_CIRCUMFLEX_CAP, // Â
+    UN_C_CEDILLA_CAP,    // Ç
+    UN_E_ACUTE_CAP,      // É
+    UN_E_GRAVE_CAP,      // È
+    UN_E_CIRCUMFLEX_CAP, // Ê
+    UN_E_DIAERESIS_CAP,  // Ë
+    UN_I_CIRCUMFLEX_CAP, // Î
+    UN_I_DIAERESIS_CAP,  // Ï
+    UN_O_CIRCUMFLEX_CAP, // Ô
+    UN_U_GRAVE_CAP,      // Ù
+    UN_U_CIRCUMFLEX_CAP, // Û
+    UN_OE_LIGATURE_CAP,  // Œ
 };
 
 const uint32_t PROGMEM unicode_map[] = {
@@ -93,6 +108,20 @@ const uint32_t PROGMEM unicode_map[] = {
     [UN_EURO]         = 0x20AC, // €
     [UN_POUND]        = 0x00A3, // £
     [UN_HASH]         = 0x0023, // #
+
+    [UN_A_GRAVE_CAP]      = 0x00C0, // À
+    [UN_A_CIRCUMFLEX_CAP] = 0x00C2, // Â
+    [UN_C_CEDILLA_CAP]    = 0x00C7, // Ç
+    [UN_E_ACUTE_CAP]      = 0x00C9, // É
+    [UN_E_GRAVE_CAP]      = 0x00C8, // È
+    [UN_E_CIRCUMFLEX_CAP] = 0x00CA, // Ê
+    [UN_E_DIAERESIS_CAP]  = 0x00CB, // Ë
+    [UN_I_CIRCUMFLEX_CAP] = 0x00CE, // Î
+    [UN_I_DIAERESIS_CAP]  = 0x00CF, // Ï
+    [UN_O_CIRCUMFLEX_CAP] = 0x00D4, // Ô
+    [UN_U_GRAVE_CAP]      = 0x00D9, // Ù
+    [UN_U_CIRCUMFLEX_CAP] = 0x00DB, // Û
+    [UN_OE_LIGATURE_CAP]  = 0x0152, // Œ
 };
 
 // define one alias per key to use on the base layer, this is a
@@ -360,13 +389,15 @@ const uint32_t PROGMEM unicode_map[] = {
 //                ┌────┬────┐    ┌────┬────┐
 //                │    │    │    │    │    │
 //                └────┴────┘    └────┴────┘
-#define UNI_L_TOP UM(UN_E_DIAERESIS), UM(UN_I_DIAERESIS), KC_TRNS
+// Lowercase letter, or its capital with Shift (see process_accent).
+#define ACCENT(name) UP(name, name##_CAP)
+#define UNI_L_TOP ACCENT(UN_E_DIAERESIS), ACCENT(UN_I_DIAERESIS), KC_TRNS
 #define UNI_L_HOME UM(UN_GUILL_L), UM(UN_GUILL_R), KC_TRNS, KC_TRNS, KC_TRNS
 #define UNI_L_BOT KC_TRNS, KC_TRNS, KC_TRNS
 #define UNI_L_THUMB KC_TRNS, KC_TRNS
-#define UNI_R_TOP UM(UN_E_CIRCUMFLEX), UM(UN_A_CIRCUMFLEX), UM(UN_U_CIRCUMFLEX)
-#define UNI_R_HOME UM(UN_U_GRAVE), UM(UN_E_GRAVE), UM(UN_A_GRAVE), UM(UN_E_ACUTE), UM(UN_C_CEDILLA)
-#define UNI_R_BOT UM(UN_O_CIRCUMFLEX), UM(UN_I_CIRCUMFLEX), UM(UN_OE_LIGATURE)
+#define UNI_R_TOP ACCENT(UN_E_CIRCUMFLEX), ACCENT(UN_A_CIRCUMFLEX), ACCENT(UN_U_CIRCUMFLEX)
+#define UNI_R_HOME ACCENT(UN_U_GRAVE), ACCENT(UN_E_GRAVE), ACCENT(UN_A_GRAVE), ACCENT(UN_E_ACUTE), ACCENT(UN_C_CEDILLA)
+#define UNI_R_BOT ACCENT(UN_O_CIRCUMFLEX), ACCENT(UN_I_CIRCUMFLEX), ACCENT(UN_OE_LIGATURE)
 #define UNI_R_THUMB KC_TRNS, KC_TRNS
 
 #define LAYOUT_wrapper(...) LAYOUT(__VA_ARGS__)
@@ -531,6 +562,32 @@ static bool process_text_macro(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
+// Accented letters of the UNI layer, capitalised as a plain letter would be: by
+// Shift, held or one-shot, by Caps Word and by Sentence Case, which arms a
+// one-shot Shift.
+static bool process_accent(uint16_t keycode, keyrecord_t *record) {
+    if (!IS_QK_UNICODEMAP_PAIR(keycode)) {
+        return true;
+    }
+    if (record->event.pressed) {
+#ifdef CAPS_WORD_ENABLE
+        if (is_caps_word_on()) {
+            add_weak_mods(MOD_BIT(KC_LSFT));
+        }
+#endif
+        const uint8_t index = unicodemap_index(keycode);
+        // Used up here, or it would shift the first digit of the Unicode input.
+        del_oneshot_mods(MOD_MASK_SHIFT);
+#ifdef AUTOCORRECT_ENABLE
+        // Not a letter it knows, this makes it forget the word typed so far.
+        process_autocorrect(keycode, record);
+#endif
+        register_unicodemap(index);
+    }
+    // Handled here in full: Caps Word would turn itself off on this keycode.
+    return false;
+}
+
 // Combo tap-hold keys. Their mods are held from the press so that hotkeys work
 // straight away. The release decides: a tap if it comes within TAPPING_TERM
 // and no other key was pressed meanwhile, a hold otherwise.
@@ -611,6 +668,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (!process_text_macro(keycode, record)) {
         return false;
     }
+    if (!process_accent(keycode, record)) {
+        return false;
+    }
 
     if (!record->event.pressed) {
         return true;
@@ -681,13 +741,13 @@ bool process_autocorrect_user(uint16_t *keycode, keyrecord_t *record, uint8_t *t
 //   before the key
 // - R+T+S, a modifier
 // - everything on GAM, where Sentence Case is paused (see layer_state_set_user)
-// The other text combos count as a letter, so that a sentence can start or end
-// with one.
+// The other text combos and the accented letters count as a letter, so that a
+// sentence can start or end with one.
 char sentence_case_press_user(uint16_t keycode, keyrecord_t *record, uint8_t mods) {
     if (IS_LAYER_ON(GAM) || tap_hold_mods(keycode) != 0) {
         return '\0';
     }
-    if (text_macro(keycode) != NULL) {
+    if (text_macro(keycode) != NULL || IS_QK_UNICODEMAP_PAIR(keycode)) {
         keycode = KC_A;
     }
     return sentence_case_press_default(keycode, record, mods);
