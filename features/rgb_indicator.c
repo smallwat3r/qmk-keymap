@@ -20,12 +20,13 @@ enum rgb_indicator_layer {
     RGB_LAYER_FLASH,
 };
 
-static const rgblight_segment_t PROGMEM default_layer[]   = RGBLIGHT_LAYER_SEGMENTS({0, 1, HSV_WHITE});
-static const rgblight_segment_t PROGMEM capslock_layer[]  = RGBLIGHT_LAYER_SEGMENTS({0, 1, HSV_RED});
-static const rgblight_segment_t PROGMEM osm_shift_layer[] = RGBLIGHT_LAYER_SEGMENTS({0, 1, HSV_GREEN});
-static const rgblight_segment_t PROGMEM flash_layer[]     = RGBLIGHT_LAYER_SEGMENTS({0, 1, HSV_BLUE});
+static const rgblight_segment_t PROGMEM base_layer[]  = RGBLIGHT_LAYER_SEGMENTS({0, 1, HSV_WHITE});
+static const rgblight_segment_t PROGMEM caps_layer[]  = RGBLIGHT_LAYER_SEGMENTS({0, 1, HSV_RED});
+static const rgblight_segment_t PROGMEM osm_layer[]   = RGBLIGHT_LAYER_SEGMENTS({0, 1, HSV_GREEN});
+static const rgblight_segment_t PROGMEM flash_layer[] = RGBLIGHT_LAYER_SEGMENTS({0, 1, HSV_BLUE});
 
-static const rgblight_segment_t *const PROGMEM rgb_layers[] = RGBLIGHT_LAYERS_LIST(default_layer, capslock_layer, osm_shift_layer, flash_layer);
+static const rgblight_segment_t *const PROGMEM rgb_layers[] =
+    RGBLIGHT_LAYERS_LIST(base_layer, caps_layer, osm_layer, flash_layer);
 
 #define RGB_FLASH_INTERVAL_MS 250
 

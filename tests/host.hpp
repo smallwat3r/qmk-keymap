@@ -51,6 +51,8 @@ class Host {
    private:
     enum { CTRL = 1, SHIFT = 2, ALT = 4, GUI = 8 };
 
+    static constexpr const char *HEX_DIGITS = "0123456789abcdef";
+
     std::vector<std::string> m_text; // one entry per character, for Backspace
     std::vector<uint8_t>     m_keys;
     uint8_t                  m_mods = 0;
@@ -117,17 +119,21 @@ class Host {
     }
 
     static bool is_hex_digit(const std::string &character) {
-        return character.size() == 1 && std::string("0123456789abcdef").find(character) != std::string::npos;
+        return character.size() == 1 && character.find_first_of(HEX_DIGITS) == 0;
     }
 
     // Anything but 4 lowercase digits would not type the character.
     static std::string to_utf8(const std::string &digits) {
-        if (digits.size() != 4 || digits.find_first_not_of("0123456789abcdef") != std::string::npos) {
+        if (digits.size() != 4 || digits.find_first_not_of(HEX_DIGITS) != std::string::npos) {
             return "{bad unicode " + digits + "}";
         }
         const unsigned code = std::strtoul(digits.c_str(), nullptr, 16);
         if (code < 0x80) return std::string(1, static_cast<char>(code));
-        if (code < 0x800) return {static_cast<char>(0xC0 | code >> 6), static_cast<char>(0x80 | (code & 0x3F))};
-        return {static_cast<char>(0xE0 | code >> 12), static_cast<char>(0x80 | (code >> 6 & 0x3F)), static_cast<char>(0x80 | (code & 0x3F))};
+        if (code < 0x800) return {static_cast<char>(0xC0 | code >> 6), utf8_tail(code)};
+        return {static_cast<char>(0xE0 | code >> 12), utf8_tail(code >> 6), utf8_tail(code)};
+    }
+
+    static char utf8_tail(unsigned bits) {
+        return static_cast<char>(0x80 | (bits & 0x3F));
     }
 };

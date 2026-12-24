@@ -397,7 +397,9 @@ const uint32_t PROGMEM unicode_map[] = {
 #define UNI_L_BOT KC_TRNS, KC_TRNS, KC_TRNS
 #define UNI_L_THUMB KC_TRNS, KC_TRNS
 #define UNI_R_TOP ACCENT(UN_E_CIRCUMFLEX), ACCENT(UN_A_CIRCUMFLEX), ACCENT(UN_U_CIRCUMFLEX)
-#define UNI_R_HOME ACCENT(UN_U_GRAVE), ACCENT(UN_E_GRAVE), ACCENT(UN_A_GRAVE), ACCENT(UN_E_ACUTE), ACCENT(UN_C_CEDILLA)
+#define UNI_R_HOME                                                                  \
+    ACCENT(UN_U_GRAVE), ACCENT(UN_E_GRAVE), ACCENT(UN_A_GRAVE), ACCENT(UN_E_ACUTE), \
+        ACCENT(UN_C_CEDILLA)
 #define UNI_R_BOT ACCENT(UN_O_CIRCUMFLEX), ACCENT(UN_I_CIRCUMFLEX), ACCENT(UN_OE_LIGATURE)
 #define UNI_R_THUMB KC_TRNS, KC_TRNS
 
@@ -665,7 +667,8 @@ static void tap_hold_tap(uint16_t keycode) {
 // Any other key pressed while a tap-hold is down means it is being used as a
 // modifier, so its release must not tap.
 static void tap_hold_track_interrupt(uint16_t keycode, keyrecord_t *record) {
-    if (record->event.pressed && tap_hold_state.keycode != KC_NO && keycode != tap_hold_state.keycode) {
+    if (record->event.pressed && tap_hold_state.keycode != KC_NO &&
+        keycode != tap_hold_state.keycode) {
         tap_hold_state.interrupted = true;
     }
 }
@@ -685,7 +688,8 @@ static bool process_tap_hold(uint16_t keycode, keyrecord_t *record) {
     }
 
     unregister_mods(mods);
-    const bool is_tap = tap_hold_state.keycode == keycode && !tap_hold_state.interrupted && TIMER_DIFF_16(record->event.time, tap_hold_state.time) < TAPPING_TERM;
+    const bool is_tap = tap_hold_state.keycode == keycode && !tap_hold_state.interrupted &&
+                        TIMER_DIFF_16(record->event.time, tap_hold_state.time) < TAPPING_TERM;
 
     tap_hold_state.keycode = KC_NO;
     if (is_tap) {
@@ -766,7 +770,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 // to restore afterwards, and autocorrect_enable/disable would write EEPROM on
 // every GAM toggle.
 #ifdef AUTOCORRECT_ENABLE
-bool process_autocorrect_user(uint16_t *keycode, keyrecord_t *record, uint8_t *typo_buffer_size, uint8_t *mods) {
+bool process_autocorrect_user(uint16_t *keycode, keyrecord_t *record, uint8_t *typo_buffer_size,
+                              uint8_t *mods) {
     if (IS_LAYER_ON(GAM)) {
         *typo_buffer_size = 0; // nothing typed before GAM carries over
         return false;

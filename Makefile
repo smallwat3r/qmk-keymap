@@ -55,8 +55,8 @@ clean:
 	qmk clean
 
 format:
-	find . -maxdepth 1 \( -name '*.c' -o -name '*.h' \) ! -name 'autocorrect_data.h' -exec clang-format -i {} +
-	find features -maxdepth 1 \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
+	find . features -maxdepth 1 -name '*.[ch]' ! -name 'autocorrect_data.h' \
+		-exec clang-format -i {} +
 	find tests \( -name '*.[ch]' -o -name '*.[ch]pp' \) -exec clang-format -i {} +
 	clang-format -i keyboards/smallcat/*/keymaps/default/*.c
 	clang-format -i keyboards/smallcat/*/keymaps/default/*.h 2>/dev/null || true
@@ -72,7 +72,8 @@ copy-boards:
 	rm -rf "$$qmk_firmware"/keyboards/smallcat/*/keymaps
 
 autocorrect:
-	qmk generate-autocorrect-data $(QMK_USERSPACE)/autocorrection_dict.txt -o $(QMK_USERSPACE)/autocorrect_data.h
+	qmk generate-autocorrect-data $(QMK_USERSPACE)/autocorrection_dict.txt \
+		-o $(QMK_USERSPACE)/autocorrect_data.h
 
 help:
 	@echo "Usage: make [target]"

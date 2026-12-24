@@ -35,11 +35,13 @@ class Typist : public TestFixture {
         for (uint8_t layer = 0; layer < keymap_layer_count(); ++layer) {
             for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
                 for (uint8_t col = 0; col < MATRIX_COLS; ++col) {
-                    add_key(KeymapKey(layer, col, row, keycode_at_keymap_location(layer, row, col)));
+                    const uint16_t keycode = keycode_at_keymap_location(layer, row, col);
+                    add_key(KeymapKey(layer, col, row, keycode));
                 }
             }
         }
-        ON_CALL(m_driver, send_keyboard_mock(testing::_)).WillByDefault([this](report_keyboard_t &report) { m_host.receive(report); });
+        ON_CALL(m_driver, send_keyboard_mock(testing::_))
+            .WillByDefault([this](report_keyboard_t &report) { m_host.receive(report); });
         eeconfig_update_user(0);
         host_os_init();
         plug_into(MAC);
@@ -61,7 +63,8 @@ class Typist : public TestFixture {
         for (const uint16_t length : packets.at(computer)) {
             process_wlength(length);
         }
-        os_detection_notify_usb_device_state_change({.configure_state = USB_DEVICE_STATE_CONFIGURED});
+        os_detection_notify_usb_device_state_change(
+            {.configure_state = USB_DEVICE_STATE_CONFIGURED});
         idle_for(1000);
     }
 
@@ -146,7 +149,12 @@ class Typist : public TestFixture {
     }
 
     static keypos_t position(char name) {
-        static const std::string rows[MATRIX_ROWS] = {" ldp  fou ", "wrtsgynaei", " kmc  h,. ", "\t_   \b\n   "};
+        static const std::string rows[MATRIX_ROWS] = {
+            " ldp  fou ",
+            "wrtsgynaei",
+            " kmc  h,. ",
+            "\t_   \b\n   ",
+        };
         for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
             const size_t col = rows[row].find(name);
             if (name != ' ' && col != std::string::npos) {
@@ -158,8 +166,11 @@ class Typist : public TestFixture {
 
     // Letters and symbols of BASE that only a combo types.
     static std::string combo_for(char character) {
-        static const std::map<char, std::string> combos = {{'z', "ldp"}, {'q', "dp"}, {'b', "rt"}, {'x', "km"}, {'v', "tc"}, {'j', "mc"}, {'\'', "ne"}, {'-', "h,"}};
-        const auto                               combo  = combos.find(character);
+        static const std::map<char, std::string> combos = {
+            {'z', "ldp"}, {'q', "dp"}, {'b', "rt"},  {'x', "km"},
+            {'v', "tc"},  {'j', "mc"}, {'\'', "ne"}, {'-', "h,"},
+        };
+        const auto combo = combos.find(character);
         return combo == combos.end() ? "" : combo->second;
     }
 
@@ -182,7 +193,8 @@ class Typist : public TestFixture {
     }
 
     static char thumb(const std::string &name) {
-        static const std::map<std::string, char> thumbs = {{"tab", '\t'}, {"spc", '_'}, {"bsp", '\b'}, {"ent", '\n'}};
+        static const std::map<std::string, char> thumbs = {
+            {"tab", '\t'}, {"spc", '_'}, {"bsp", '\b'}, {"ent", '\n'}};
         return thumbs.at(name);
     }
 };

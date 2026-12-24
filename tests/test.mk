@@ -7,7 +7,9 @@ include $(QMK_USERSPACE)/rules.mk
 # Link time optimisation only slows the test build down.
 LTO_ENABLE = no
 
-VPATH += $(QMK_USERSPACE) $(QMK_USERSPACE)/modules/getreuer/sentence_case $(QMK_USERSPACE)/modules/getreuer/select_word
+VPATH += $(QMK_USERSPACE)
+VPATH += $(QMK_USERSPACE)/modules/getreuer/sentence_case
+VPATH += $(QMK_USERSPACE)/modules/getreuer/select_word
 
 SRC += modules.c sentence_case.c select_word.c
 OPT_DEFS += -DCOMMUNITY_MODULE_SENTENCE_CASE_ENABLE -DCOMMUNITY_MODULE_SELECT_WORD_ENABLE

@@ -123,7 +123,8 @@ void indicator_caps_word(bool active) {
 void indicator_oneshot_mods(uint8_t mods) {
     osm_active = (mods & MOD_MASK_SHIFT) != 0;
     if (osm_active) {
-        if (!caps_word_active && blink_token == INVALID_DEFERRED_TOKEN && flash_token == INVALID_DEFERRED_TOKEN) {
+        if (!caps_word_active && blink_token == INVALID_DEFERRED_TOKEN &&
+            flash_token == INVALID_DEFERRED_TOKEN) {
             deferred_token t = defer_exec(1, blink_callback, NULL);
             if (t != INVALID_DEFERRED_TOKEN) {
                 blink_token = t;

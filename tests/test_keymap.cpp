@@ -1,6 +1,7 @@
 #include <fstream>
 #include <regex>
 #include <string>
+#include <vector>
 #include "typist.hpp"
 
 struct Case {
@@ -78,7 +79,10 @@ TEST_F(KeymapTest, AutocorrectSeesTextCombos) {
 }
 
 TEST_F(KeymapTest, AutocorrectLeavesValidWords) {
-    for (const std::string word : {"overridden", "ageing", "hallways", "folate", "intellisense", "dont", "fonction", "choses", "adresse", "commettre", "aboutit", "ajuster", "incluent", "enfreindre"}) {
+    static const std::vector<std::string> words = {
+        "overridden", "ageing",  "hallways",  "folate",  "intellisense", "dont",     "fonction",
+        "choses",     "adresse", "commettre", "aboutit", "ajuster",      "incluent", "enfreindre"};
+    for (const std::string &word : words) {
         EXPECT_EQ(type(word + " "), word + " ");
     }
 }
@@ -119,7 +123,8 @@ class AccentTest : public KeymapTest, public testing::WithParamInterface<bool> {
     }
 };
 
-INSTANTIATE_TEST_SUITE_P(Hosts, AccentTest, testing::Bool(), [](const auto &info) { return info.param ? "Linux" : "Mac"; });
+INSTANTIATE_TEST_SUITE_P(Hosts, AccentTest, testing::Bool(),
+                         [](const auto &info) { return info.param ? "Linux" : "Mac"; });
 
 TEST_P(AccentTest, FollowShiftCapsWordAndSentenceCase) {
     expect({
@@ -175,7 +180,9 @@ TEST_F(KeymapTest, EscapeComboOfGamStaysOffNum) {
 }
 
 TEST_F(KeymapTest, ShortcutsFollowTheComputer) {
-    static const char *const COPY = "<tab>(t)", *const WORD_LEFT = "S(T(y))", *const SWAP = "<bsp>([fou])";
+    static const std::string COPY      = "<tab>(t)";
+    static const std::string WORD_LEFT = "S(T(y))";
+    static const std::string SWAP      = "<bsp>([fou])";
 
     EXPECT_EQ(type(COPY), "{Cmd+c}");
     EXPECT_EQ(type(WORD_LEFT), "{Alt+LEFT}");

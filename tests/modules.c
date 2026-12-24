@@ -15,5 +15,6 @@ bool process_record_sentence_case_kb(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool process_record_modules(uint16_t keycode, keyrecord_t *record) {
-    return process_record_select_word(keycode, record) && process_record_sentence_case(keycode, record);
+    return process_record_select_word(keycode, record) &&
+           process_record_sentence_case(keycode, record);
 }

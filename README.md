@@ -2,7 +2,8 @@
 
 Custom 26-key layout for the [Smallcat](https://github.com/smallwat3r/smallcat) keyboard.
 
-Uses very light switches (Kailh Ambients Nocturnal, 20g) and relies heavily on combos for missing keys.
+Uses very light switches (Kailh Ambients Nocturnal, 20g) and relies heavily on
+combos for missing keys.
 
 ![Smallcat keymap, every layer with its combos](docs/keymap.png)
 
