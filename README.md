@@ -74,6 +74,10 @@ What the picture does not show:
   key pressed with another key on the same hand is a tap, thumb keys are
   exempt. Combo term is 35 ms, 20 ms for brackets and 50 ms for a few harder
   ones, see `smallwat3r_config.h` and `get_combo_term()`.
+- Flow Tap: within 120 ms of a letter, a tap-hold key types its own letter
+  straight away, so pause briefly before holding one. `W`, `I`, `R`, `E` and `P`
+  are left out, for Shift, symbols and accents, and so are Tab, Backspace and
+  Enter.
 
 ### Indicators
 

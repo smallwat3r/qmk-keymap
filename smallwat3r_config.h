@@ -4,6 +4,7 @@
 #define TAPPING_TERM 220
 #define PERMISSIVE_HOLD
 #define CHORDAL_HOLD
+#define FLOW_TAP_TERM 120 // see get_flow_tap_term() in smallwat3r.c
 #define COMBO_TERM 35
 #define COMBO_TERM_PER_COMBO
 #define COMBO_TERM_RELAXED 50

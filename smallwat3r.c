@@ -476,6 +476,23 @@ uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
 }
 #endif
 
+#ifdef FLOW_TAP_TERM
+// Flow Tap: a tap-hold key pressed right after a letter types its own letter at
+// once, without waiting to see whether it is held. Left out are the keys held
+// in the middle of a word: Shift, SYM2 for quick symbols and UNI for accents.
+uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_keycode) {
+    switch (keycode) {
+        case K_LH1: // Shift
+        case K_RH5: // Shift
+        case K_LH2: // SYM2
+        case K_RH4: // SYM2
+        case K_LT3: // UNI
+            return 0;
+    }
+    return is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode) ? FLOW_TAP_TERM : 0;
+}
+#endif
+
 // Restrict GAM combos whose keycodes also appear on other layers, so a
 // fast roll on those layers cannot spuriously fire them.
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode,
