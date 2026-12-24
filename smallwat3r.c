@@ -514,16 +514,22 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
 }
 #endif
 
-// Restrict GAM combos whose keycodes also appear on other layers, so a
-// fast roll on those layers cannot spuriously fire them.
-bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode,
-                          keyrecord_t *record) {
+static bool is_gam_combo(uint16_t combo_index) {
     switch (combo_index) {
         case C_GAM_ESC:
+        case C_GAM_GRV:
         case C_GAM_F3:
-            return IS_LAYER_ON(GAM);
+            return true;
     }
-    return true;
+    return false;
+}
+
+// GAM has its own combos and no others. A key waits for the combos its keycode
+// is in, so those of other layers would delay A, D and Space on GAM, and a fast
+// roll on other layers, NUM for example, could fire those of GAM.
+bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode,
+                          keyrecord_t *record) {
+    return is_gam_combo(combo_index) == IS_LAYER_ON(GAM);
 }
 
 static char to_upper(char c) {

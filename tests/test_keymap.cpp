@@ -179,6 +179,28 @@ TEST_F(KeymapTest, EscapeComboOfGamStaysOffNum) {
     });
 }
 
+TEST_F(KeymapTest, CombosOfGam) {
+    expect({
+        {"[gi][mc]", "`"},
+        {"[gi][fo]", "{F3}"},
+        {"[gi]<bsp>[ldp]", "z"},
+        {"[gi]<bsp>[gi][nae]", "{ESC}"},
+    });
+}
+
+// Waiting for a combo would make moving and jumping lag. Only the keys of the
+// GAM combos have to, all the others are here, named after BASE.
+TEST_F(KeymapTest, GamKeysAreInstant) {
+    type("[gi]");
+    for (const char key : std::string("ldpwrtsgk\t_uyih,.\n")) {
+        press(key);
+        EXPECT_FALSE(host().all_released()) << "the key of '" << key << "' waits";
+        idle_for(60);
+        release(key);
+        idle_for(60);
+    }
+}
+
 TEST_F(KeymapTest, ShortcutsFollowTheComputer) {
     static const std::string COPY      = "<tab>(t)";
     static const std::string WORD_LEFT = "S(T(y))";
