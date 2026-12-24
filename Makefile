@@ -23,25 +23,31 @@ if [ -z "$$qmk_firmware" ] || [ ! -d "$$qmk_firmware/keyboards" ]; then \
 fi
 endef
 
+# QMK leaves the UF2 file at the root of this userspace, when flashing too.
+define keep_uf2
+mkdir -p $(UF2_DIR)
+mv $(QMK_USERSPACE)/smallcat_$(1)_$(KEYMAP).uf2 $(UF2_DIR)/
+endef
+
 all: 26 uni
 
 # Every build and flash copies the keyboard definitions first, so an edited
 # keyboard.json is always the one built.
 26: copy-boards
 	$(QMK_COMPILE) -kb smallcat/26 -km $(KEYMAP)
-	@mkdir -p $(UF2_DIR)
-	@mv $(QMK_USERSPACE)/smallcat_26_$(KEYMAP).uf2 $(UF2_DIR)/
+	$(call keep_uf2,26)
 
 uni: copy-boards
 	$(QMK_COMPILE) -kb smallcat/uni -km $(KEYMAP)
-	@mkdir -p $(UF2_DIR)
-	@mv $(QMK_USERSPACE)/smallcat_uni_$(KEYMAP).uf2 $(UF2_DIR)/
+	$(call keep_uf2,uni)
 
 flash-26: copy-boards
 	$(QMK_FLASH) -kb smallcat/26 -km $(KEYMAP)
+	$(call keep_uf2,26)
 
 flash-uni: copy-boards
 	$(QMK_FLASH) -kb smallcat/uni -km $(KEYMAP)
+	$(call keep_uf2,uni)
 
 # Types on the whole keymap in QMK's simulator, see tests/typist.hpp. QMK only
 # builds the tests found in its own tests folder.
