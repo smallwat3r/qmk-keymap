@@ -10,7 +10,7 @@
 #include "indicator.h"
 
 #if !defined(LED_INDICATOR_PIN) || !defined(LED_INDICATOR_ON_STATE)
-#    error "led_indicator needs LED_INDICATOR_PIN and LED_INDICATOR_ON_STATE in config.h"
+#    error "indicator_led needs LED_INDICATOR_PIN and LED_INDICATOR_ON_STATE in config.h"
 #endif
 
 #define LED_BLINK_INTERVAL_MS 150

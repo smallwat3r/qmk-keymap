@@ -9,7 +9,7 @@
 #include "indicator.h"
 
 #if !defined(RGBLIGHT_LAYERS) || !defined(RGBLIGHT_LAYER_BLINK)
-#    error "rgb_indicator needs RGBLIGHT_LAYERS and RGBLIGHT_LAYER_BLINK in config.h"
+#    error "indicator_rgb needs RGBLIGHT_LAYERS and RGBLIGHT_LAYER_BLINK in config.h"
 #endif
 
 // Index of each rgblight layer, rgb_layers lists them in this order.

@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Status indicator, implemented by led_indicator.c or rgb_indicator.c and
+// Status indicator, implemented by indicator_led.c or indicator_rgb.c and
 // picked with INDICATOR = led, rgb or none in rules.mk. The implementations
 // only react to these calls, smallwat3r.c owns the QMK hooks that make them.
 #ifdef INDICATOR_ENABLE

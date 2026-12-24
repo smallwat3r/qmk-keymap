@@ -33,11 +33,11 @@ INDICATOR ?= none
 ifeq ($(strip $(INDICATOR)), led)
 	DEFERRED_EXEC_ENABLE = yes
 	OPT_DEFS += -DINDICATOR_ENABLE
-	SRC += features/led_indicator.c
+	SRC += features/indicator_led.c
 else ifeq ($(strip $(INDICATOR)), rgb)
 	RGBLIGHT_ENABLE = yes
 	OPT_DEFS += -DINDICATOR_ENABLE
-	SRC += features/rgb_indicator.c
+	SRC += features/indicator_rgb.c
 else ifneq ($(strip $(INDICATOR)), none)
     $(error INDICATOR must be led, rgb or none, not "$(INDICATOR)")
 endif
