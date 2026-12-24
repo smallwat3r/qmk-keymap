@@ -487,6 +487,7 @@ static bool is_held_while_typing(uint16_t keycode) {
         case K_RH4: // SYM2, quick symbols
         case K_LT3: // UNI, accents
         case K_LH4: // NAV, arrows
+        case K_LH3: // NUM, numbers
             return true;
     }
     return false;

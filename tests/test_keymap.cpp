@@ -148,20 +148,22 @@ TEST_F(KeymapTest, HoldsWhileTyping) {
         {"orR(n)", "or:"}, // R tapped then held
         {"toS(y)", "to{LEFT}"},
         {"isS(y)", "is{LEFT}"}, // S tapped then held
+        {"oT(n)", "o4"},
+        {"atT(n)", "at4"}, // T tapped then held
         {"o<ent>(t)", "o="},
     });
 }
 
 TEST_F(KeymapTest, FlowTap) {
     expect({
-        {"oT(n)", "otn"},
-        {"o~T(n)", "o4"},
+        {"oN(e)", "one"},
+        {"o~N(e)", "o"}, // moves the mouse
         {"oK(a)", "oka"},
         {"o~K(a)", "o{Ctrl+a}"},
     });
 
     // Straight after a letter, the next one is typed before its key is released.
-    EXPECT_EQ(type_then_press("o", 't'), "ot");
+    EXPECT_EQ(type_then_press("o", 'k'), "ok");
     EXPECT_EQ(type_then_press("o", 'e'), "o");
 }
 

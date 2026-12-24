@@ -66,8 +66,8 @@ split `26` has a controller in each half, flash both.
 
 - A key counts as held after 220 ms, or sooner if a key of the other hand is
   tapped meanwhile. Thumb keys work with either hand.
-- Right after typing a letter, pause briefly (120 ms) before holding a key. `W`,
-  `I`, `R`, `E`, `P`, `S`, Tab, Backspace and Enter do not need it.
+- Right after typing a letter, pause briefly (120 ms) before holding `G`, `N`,
+  Space or a key of the bottom row. The others can be held straight away.
 - The timings are in `smallwat3r_config.h`.
 
 ### macOS and Linux
