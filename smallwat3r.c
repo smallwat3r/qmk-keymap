@@ -662,13 +662,18 @@ bool process_autocorrect_user(uint16_t *keycode, keyrecord_t *record, uint8_t *t
 // The Sentence Case module sees every key before process_record_user. Left to
 // its default it resets itself on keycodes it does not know, so these are
 // ignored instead:
-// - text combos and the R+S tap, cased by send_text, which needs the state
-//   from before the key
+// - the R+S tap, cased by send_text on release, which needs the state from
+//   before the key
 // - R+T+S, a modifier
 // - everything on GAM, where Sentence Case is paused (see layer_state_set_user)
+// The other text combos count as a letter, so that a sentence can start or end
+// with one.
 char sentence_case_press_user(uint16_t keycode, keyrecord_t *record, uint8_t mods) {
-    if (IS_LAYER_ON(GAM) || tap_hold_mods(keycode) != 0 || text_macro(keycode) != NULL) {
+    if (IS_LAYER_ON(GAM) || tap_hold_mods(keycode) != 0) {
         return '\0';
+    }
+    if (text_macro(keycode) != NULL) {
+        keycode = KC_A;
     }
     return sentence_case_press_default(keycode, record, mods);
 }
