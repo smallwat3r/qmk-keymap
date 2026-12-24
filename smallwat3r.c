@@ -43,12 +43,13 @@ enum custom_keycodes {
     MK_RTS, // tap: OSM Shift, hold: Shift+Ctrl+Gui
     MK_RS,  // tap: "sh", hold: Ctrl+Gui
     // text, follows Caps Word, Sentence Case and Autocorrect (see send_text)
-    MK_TH,  // types "th"
-    MK_WH,  // types "wh"
-    MK_BR,  // types "br"
-    MK_YOU, // types "you"
-    MK_ION, // types "ion"
-    MK_ING, // types "ing"
+    MK_TH,   // types "th"
+    MK_WH,   // types "wh"
+    MK_BR,   // types "br"
+    MK_YOU,  // types "you"
+    MK_ION,  // types "ion"
+    MK_ING,  // types "ing"
+    MK_USER, // types "smallwat3r", always in lowercase
     // host
     MK_MAC, // swaps macOS and Linux shortcuts for the detected OS (host_os.h)
 };
@@ -580,6 +581,8 @@ static const char *text_macro(uint16_t keycode) {
             return "ion";
         case MK_ING:
             return "ing";
+        case MK_USER:
+            return "smallwat3r";
     }
     return NULL;
 }
@@ -590,7 +593,11 @@ static bool process_text_macro(uint16_t keycode, keyrecord_t *record) {
         return true;
     }
     if (record->event.pressed) {
-        send_text(text);
+        if (keycode == MK_USER) {
+            send_string(text); // a name, sent as is
+        } else {
+            send_text(text);
+        }
     }
     return false;
 }
@@ -779,6 +786,10 @@ bool process_autocorrect_user(uint16_t *keycode, keyrecord_t *record, uint8_t *t
 char sentence_case_press_user(uint16_t keycode, keyrecord_t *record, uint8_t mods) {
     if (IS_LAYER_ON(GAM) || tap_hold_mods(keycode) != 0) {
         return '\0';
+    }
+    if (keycode == MK_USER) {
+        // Opens the sentence without a capital, nor one for the next word.
+        sentence_case_clear();
     }
     if (text_macro(keycode) != NULL || IS_QK_UNICODEMAP_PAIR(keycode)) {
         keycode = KC_A;

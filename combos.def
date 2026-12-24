@@ -20,7 +20,7 @@ COMB(C_BL_TH,           MK_TH,        K_LH3, K_LH4)
 COMB(C_BL_WH,           MK_WH,        K_LH1, K_LH4)
 SUBS(C_BL_WC,           ".com",       K_LH1, K_LB3)
 SUBS(C_BL_WP,           "@gmail.com", K_LH1, K_LT3)
-SUBS(C_BL_WG,           "smallwat3r", K_LH1, K_LH5)
+COMB(C_BL_WG,           MK_USER,      K_LH1, K_LH5)
 
 // BASE layer - right hand (symbols)
 COMB(C_BR_ESC,          KC_ESC,       K_RH2, K_RH3, K_RH4)
