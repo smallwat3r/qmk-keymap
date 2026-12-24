@@ -23,7 +23,6 @@ aboout           -> about
 :abount          -> about
 :abour           -> about
 abouta           -> about a
-aboutit          -> about it
 aboutthe         -> about the
 abpout           -> about
 :abput           -> about
@@ -70,7 +69,7 @@ acutaly          -> actually
 addrss           -> address
 addtion          -> addition
 adfter           -> after
-:adress          -> address
+:adress:         -> address
 adviced          -> advised
 afater           -> after
 :afetr           -> after
@@ -83,7 +82,7 @@ aftzer           -> after
 againt           -> against
 agaisnt          -> against
 agaist           -> against
-:agein           -> again
+:agein:          -> again
 aggenst          -> against
 aggreed          -> agreed
 :agian           -> again
@@ -98,7 +97,7 @@ agsinst          -> against
 :ahppn           -> happen
 ahshmap          -> hashmap
 :ahve            -> have
-:ajust           -> adjust
+:ajust:          -> adjust
 aleady           -> already
 aleays           -> always
 aledge           -> allege
@@ -108,7 +107,7 @@ allign           -> align
 allready         -> already
 allredy          -> already
 :allso           -> also
-allways          -> always
+:allways         -> always
 allwys           -> always
 almsot           -> almost
 alomst           -> almost
@@ -346,7 +345,6 @@ cauhgt           -> caught
 childen          -> children
 chnage           -> change
 choosen          -> chosen
-:choses          -> chooses
 :chould          -> should
 :cieling         -> ceiling
 :cient           -> client
@@ -372,7 +370,6 @@ columm           -> column
 colunm           -> column
 comapny          -> company
 :coment          -> comment
-commet           -> comment
 comming:         -> coming
 commitee         -> committee
 commmit          -> commit
@@ -558,14 +555,13 @@ flaoat           -> float
 :flile           -> file
 :fnction         -> function
 :fnuction        -> function
-:folat           -> float
+:folat:          -> float
 follwo           -> follow
-:fonction        -> function
 foriegn          -> foreign
 :foudn           -> found
 foward           -> forward
 fraciton         -> fraction
-freind           -> friend
+:freind          -> friend
 frequecy         -> frequency
 :fropm           -> from
 :frrom           -> from
@@ -654,7 +650,7 @@ hypocricy        -> hypocrisy
 :idnex           -> index
 :im:             -> I'm
 incldue          -> include
-inclue           -> include
+:inclue:         -> include
 inculde          -> include
 indeces          -> indices
 indecies         -> indices
@@ -713,7 +709,7 @@ librray          -> library
 liitle           -> little
 :likly           -> likely
 lirbary          -> library
-lisense          -> license
+:lisense         -> license
 listner          -> listener
 :litle           -> little
 litttle          -> little
@@ -848,7 +844,7 @@ operaotr         -> operator
 ouptut           -> output
 :ouput           -> output
 overrde          -> override
-overridde        -> override
+overridde:       -> override
 ovrride          -> override
 ovveride         -> override
 :owudl           -> would
