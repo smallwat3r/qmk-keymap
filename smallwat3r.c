@@ -476,20 +476,36 @@ uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
 }
 #endif
 
-#ifdef FLOW_TAP_TERM
-// Flow Tap: a tap-hold key pressed right after a letter types its own letter at
-// once, without waiting to see whether it is held. Left out are the keys held
-// in the middle of a word: Shift, SYM2 for quick symbols and UNI for accents.
-uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_keycode) {
+// Tap-hold keys that are held in the middle of a word, so they have to work as
+// holds straight after any letter, their own included.
+static bool is_held_mid_word(uint16_t keycode) {
     switch (keycode) {
         case K_LH1: // Shift
         case K_RH5: // Shift
-        case K_LH2: // SYM2
-        case K_RH4: // SYM2
-        case K_LT3: // UNI
-            return 0;
+        case K_LH2: // SYM2, quick symbols
+        case K_RH4: // SYM2, quick symbols
+        case K_LT3: // UNI, accents
+            return true;
+    }
+    return false;
+}
+
+#ifdef FLOW_TAP_TERM
+// Flow Tap: a tap-hold key pressed right after a letter types its own letter at
+// once, without waiting to see whether it is held.
+uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_keycode) {
+    if (is_held_mid_word(keycode)) {
+        return 0;
     }
     return is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode) ? FLOW_TAP_TERM : 0;
+}
+#endif
+
+#ifdef QUICK_TAP_TERM_PER_KEY
+// Quick tap: a tap-hold key tapped then held repeats its letter. With no term
+// the hold counts instead, as in "opé", where P is tapped then held for UNI.
+uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
+    return is_held_mid_word(keycode) ? 0 : QUICK_TAP_TERM;
 }
 #endif
 

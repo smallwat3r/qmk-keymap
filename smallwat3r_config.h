@@ -2,6 +2,7 @@
 
 #define EXTRA_SHORT_COMBOS
 #define TAPPING_TERM 220
+#define QUICK_TAP_TERM_PER_KEY // see get_quick_tap_term() in smallwat3r.c
 #define PERMISSIVE_HOLD
 #define CHORDAL_HOLD
 #define FLOW_TAP_TERM 120 // see get_flow_tap_term() in smallwat3r.c
