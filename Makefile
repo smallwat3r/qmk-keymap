@@ -6,6 +6,7 @@ QMK_USERSPACE := $(patsubst %/,%,$(dir $(shell realpath "$(lastword $(MAKEFILE_L
 UF2_DIR := $(QMK_USERSPACE)/uf2
 
 KEYMAP := default
+KEYMAP_TESTS := smallcat smallcat/indicator_led smallcat/indicator_rgb
 QMK_COMPILE := QMK_USERSPACE=$(QMK_USERSPACE) qmk compile
 QMK_FLASH := QMK_USERSPACE=$(QMK_USERSPACE) qmk flash
 
@@ -50,12 +51,15 @@ flash-uni: copy-boards
 	$(call keep_uf2,uni)
 
 # Types on the whole keymap in QMK's simulator, see tests/typist.hpp. QMK only
-# builds the tests found in its own tests folder.
+# builds the tests found in its own tests folder. They run one after the other,
+# as they share the build of the test library.
 test:
 	$(find_qmk_firmware); \
 	rm -rf "$$qmk_firmware/tests/smallcat"; \
 	cp -Rp tests "$$qmk_firmware/tests/smallcat"; \
-	QMK_USERSPACE="$(QMK_USERSPACE)" $(MAKE) -C "$$qmk_firmware" test:smallcat
+	for test in $(KEYMAP_TESTS); do \
+		QMK_USERSPACE="$(QMK_USERSPACE)" $(MAKE) -C "$$qmk_firmware" "test:$$test" || exit 1; \
+	done
 
 clean:
 	qmk clean

@@ -1,13 +1,14 @@
 # QMK unit test of the whole keymap, make test copies it to qmk_firmware/tests.
-# It builds with the features of the firmware, apart from the indicator and the
-# community modules, which QMK only wires in for keyboards (see modules.c).
-INDICATOR = none
+# It builds with the features of the firmware, apart from the community modules,
+# which QMK only wires in for keyboards (see modules.c), and the indicator, which
+# indicator_led and indicator_rgb test in builds of their own.
+INDICATOR ?= none
 include $(QMK_USERSPACE)/rules.mk
 
 # Link time optimisation only slows the test build down.
 LTO_ENABLE = no
 
-VPATH += $(QMK_USERSPACE)
+VPATH += $(QMK_USERSPACE) $(QMK_USERSPACE)/tests
 VPATH += $(QMK_USERSPACE)/modules/getreuer/sentence_case
 VPATH += $(QMK_USERSPACE)/modules/getreuer/select_word
 

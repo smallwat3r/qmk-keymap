@@ -54,6 +54,8 @@ run.
 
 The tests in `tests/test_keymap.cpp` type on the real keymap and check the text
 the computer receives. A new case is one line: the keys, then the text.
+`tests/indicator_led` and `tests/indicator_rgb` check what each indicator shows
+meanwhile.
 
 To flash, hold the controller's BOOT button while plugging it in, it shows up
 as an `RPI-RP2` drive, then run a flash target or copy a UF2 file onto it. The
