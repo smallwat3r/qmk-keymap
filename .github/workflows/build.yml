@@ -1,4 +1,4 @@
-name: Build firmware
+name: Test and build firmware
 
 on:
   push:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build smallcat/26 and smallcat/uni
+    name: Test the keymap, build smallcat/26 and smallcat/uni
     runs-on: ubuntu-latest
     container: ghcr.io/qmk/qmk_cli:latest
     timeout-minutes: 30
@@ -47,6 +47,9 @@ jobs:
 
       - name: Configure QMK CLI
         run: qmk config user.qmk_home="$GITHUB_WORKSPACE/qmk_firmware"
+
+      - name: Test
+        run: make -C userspace test
 
       # Like locally, make copies the keyboard definitions into qmk_firmware
       # (external userspaces only hold keymaps) before building.

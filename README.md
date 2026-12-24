@@ -34,14 +34,19 @@ make 26          # Build smallcat/26
 make uni         # Build smallcat/uni
 make flash-26    # Flash smallcat/26
 make flash-uni   # Flash smallcat/uni
+make test        # Test the keymap in QMK's simulator
 make format      # Format code with clang-format
 make autocorrect # Generate autocorrect data from dictionary
 make copy-boards # Copy keyboard definitions to qmk_firmware (builds do it too)
 make clean       # Clean build artifacts
 ```
 
-UF2 files go to `uf2/`. CI also builds both keyboards against the latest QMK,
-the UF2 files are in the `firmware` artefact of each run.
+UF2 files go to `uf2/`. CI also tests the keymap and builds both keyboards
+against the latest QMK, its UF2 files are in the `firmware` artefact of each
+run.
+
+The tests in `tests/test_keymap.cpp` type on the real keymap and check the text
+the computer receives. A new case is one line: the keys, then the text.
 
 To flash, hold the controller's BOOT button while plugging it in, it shows up
 as an `RPI-RP2` drive, then run a flash target or copy a UF2 file onto it. The
