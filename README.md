@@ -51,7 +51,7 @@ split `26` has a controller in each half, flash both.
 
 What the picture does not show:
 
-- The text combos follow Caps Word and Sentence Case.
+- The text combos follow Caps Word, Sentence Case and Autocorrect.
 - `R+S` and `R+T+S` hold their modifiers straight away, and only count as a
   tap when released within 220 ms with no other key pressed.
 - Sentence Case and Autocorrect are on at power-up. GAM pauses both without

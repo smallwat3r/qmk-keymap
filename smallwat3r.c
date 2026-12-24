@@ -42,7 +42,7 @@ enum custom_keycodes {
     // tap-hold
     MK_RTS, // tap: OSM Shift, hold: Shift+Ctrl+Gui
     MK_RS,  // tap: "sh", hold: Ctrl+Gui
-    // text, follows Caps Word and Sentence Case (see send_text)
+    // text, follows Caps Word, Sentence Case and Autocorrect (see send_text)
     MK_TH,  // types "th"
     MK_WH,  // types "wh"
     MK_BR,  // types "br"
@@ -461,9 +461,21 @@ static char to_upper(char c) {
     return (c >= 'a' && c <= 'z') ? (char)(c - 'a' + 'A') : c;
 }
 
-// Types text with the casing a typed word would get: all uppercase while Caps
-// Word is on, first letter capitalised at the start of a sentence. Text sent
-// from a macro bypasses both features, so they are applied here.
+// Runs a letter through Autocorrect as if it had been typed. Returns false when
+// it completed a typo: the correction is sent already, and includes the letter.
+static bool autocorrect_letter(char letter) {
+#ifdef AUTOCORRECT_ENABLE
+    keyrecord_t record = {.event = MAKE_KEYEVENT(0, 0, true)};
+    return process_autocorrect(KC_A + (letter - 'a'), &record);
+#else
+    return true;
+#endif
+}
+
+// Types text, in lowercase letters only, as if each letter had been typed: all
+// uppercase while Caps Word is on, first letter capitalised at the start of a
+// sentence, typos corrected. Text sent from a macro bypasses these features, so
+// they are applied here.
 static void send_text(const char *text) {
     bool upper_all   = false;
     bool upper_first = false;
@@ -479,6 +491,9 @@ static void send_text(const char *text) {
     }
 #endif
     for (const char *c = text; *c != '\0'; ++c) {
+        if (!autocorrect_letter(*c)) {
+            continue;
+        }
         const bool upper = upper_all || (upper_first && c == text);
         send_char(upper ? to_upper(*c) : *c);
     }
