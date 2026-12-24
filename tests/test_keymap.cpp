@@ -58,6 +58,16 @@ TEST_F(KeymapTest, SentenceCase) {
     });
 }
 
+TEST_F(KeymapTest, SentenceCaseSkipsAbbreviations) {
+    expect({
+        {"one vs. two", "one vs. two"},
+        {"one etc. two", "one etc. two"},
+        {"one cf. two", "one cf. two"},
+        {"one approx. two", "one approx. two"},
+        {"one index. two", "one index. Two"},
+    });
+}
+
 TEST_F(KeymapTest, ShiftAndCapsWord) {
     expect({
         {"[rts]ab", "Ab"},

@@ -809,6 +809,15 @@ char sentence_case_press_user(uint16_t keycode, keyrecord_t *record, uint8_t mod
     }
     return sentence_case_press_default(keycode, record, mods);
 }
+
+// Abbreviations that do not end a sentence. This replaces the module's own
+// list, which is vs. and etc. only.
+bool sentence_case_check_ending(const uint16_t *buffer) {
+    return !(SENTENCE_CASE_JUST_TYPED(KC_SPC, KC_V, KC_S, KC_DOT) ||
+             SENTENCE_CASE_JUST_TYPED(KC_SPC, KC_E, KC_T, KC_C, KC_DOT) ||
+             SENTENCE_CASE_JUST_TYPED(KC_SPC, KC_C, KC_F, KC_DOT) ||
+             SENTENCE_CASE_JUST_TYPED(KC_SPC, KC_A, KC_P, KC_P, KC_R, KC_O, KC_X, KC_DOT));
+}
 #endif
 
 layer_state_t layer_state_set_user(layer_state_t state) {
