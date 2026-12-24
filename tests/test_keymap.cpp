@@ -78,7 +78,7 @@ TEST_F(KeymapTest, AutocorrectSeesTextCombos) {
 }
 
 TEST_F(KeymapTest, AutocorrectLeavesValidWords) {
-    for (const std::string word : {"overridden", "ageing", "hallways", "folate", "intellisense", "fonction", "choses", "adresse", "commettre", "aboutit", "ajuster", "incluent", "enfreindre"}) {
+    for (const std::string word : {"overridden", "ageing", "hallways", "folate", "intellisense", "dont", "fonction", "choses", "adresse", "commettre", "aboutit", "ajuster", "incluent", "enfreindre"}) {
         EXPECT_EQ(type(word + " "), word + " ");
     }
 }

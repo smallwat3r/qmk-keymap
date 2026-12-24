@@ -472,7 +472,6 @@ docuemnt         -> document
 documetn         -> document
 documnet         -> document
 documnt          -> document
-:dont:           -> don't
 dosen't          -> doesn't
 :dosent          -> doesn't
 doubble          -> double
